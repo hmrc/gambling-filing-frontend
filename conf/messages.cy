@@ -1,4 +1,4 @@
-service.name = Machine Games Duty
+service.name = Rheoli’ch treth hapchwarae
 
 site.back = Yn ôl
 site.remove = Tynnu
