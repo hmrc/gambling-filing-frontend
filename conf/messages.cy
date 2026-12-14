@@ -14,11 +14,6 @@ site.govuk = GOV.UK
 date.day = Diwrnod
 date.month = Mis
 date.year = Blwyddyn
-
-datePart.day   = diwrnod
-datePart.month = mis
-datePart.year  = blwyddyn
-
 date.error.day = diwrnod
 date.error.month = mis
 date.error.year = blwyddyn
@@ -69,16 +64,26 @@ signedOut.guidance = Ni wnaethom gadw’ch atebion.
 
 unauthorised.title = Ni allwch ddefnyddio’r gwasanaeth hwn gyda’r cyfrif hwn
 unauthorised.heading = Ni allwch ddefnyddio’r gwasanaeth hwn gyda’r cyfrif hwn
+unauthorised.guidance = Nid oes gennych fynediad at y gwasanaeth hwn.
 
-systemError.title = Sorry, there is a problem with the service
-systemError.heading = Sorry, there is a problem with the service
-systemError.p1 = Try again later or contact the
-systemError.p1.link = HMRC Online Services Helpdesk (opens in a new tab)
+systemError.title = Mae’n ddrwg gennym, mae problem gyda’r gwasanaeth
+systemError.heading = Mae’n ddrwg gennym, mae problem gyda’r gwasanaeth
+systemError.p1 = Rhowch gynnig arall arni yn nes ymlaen, neu cysylltwch â
+systemError.p1.link = Desg Gymorth Gwasanaethau Ar-lein CThEF (yn agor tab newydd)
 
-accessDenied.title = cy:Sorry, there is a problem with the service
-accessDenied.heading = cy:Sorry, there is a problem with the service
-accessDenied.p1 = cy:You do not have access to this service.
-accessDenied.p1.link = cy:Continue to your account
+accessDenied.title = Mae’n ddrwg gennym, mae problem gyda’r gwasanaeth
+accessDenied.heading = Mae’n ddrwg gennym, mae problem gyda’r gwasanaeth
+accessDenied.p1 = Nid oes gennych fynediad at y gwasanaeth hwn.
+accessDenied.p1.link = Parhau i’ch cyfrif
+
+pageNotFound.title = Heb ddod o hyd i’r dudalen
+pageNotFound.heading = Heb ddod o hyd i’r dudalen
+pageNotFound.p1 = Os gwnaethoch deipio’r cyfeiriad gwe, gwiriwch ei fod yn gywir.
+pageNotFound.p2 = Os gwnaethoch ludo’r cyfeiriad gwe, gwiriwch eich bod wedi copïo’r cyfeiriad yn llawn.
+pageNotFound.p3 = Os  yw’r cyfeiriad gwe yn gywir, neu os dewisoch gysylltiad neu fotwm, cysylltwch â
+pageNotFound.p3.link = Desg Gymorth Gwasanaethau Ar-lein CThEF (yn agor tab newydd)
+pageNotFound.home.link = Parhau i’ch cyfrif
+pageNotFound.p3.after = os oes angen i chi siarad â rhywun.
 
 machinesAvailable.title = Peiriannau sydd ar gael
 machinesAvailable.heading = Sawl peiriant a oedd ar gael i’w chwarae ar ddiwedd cyfnod y datganiad hwn?
