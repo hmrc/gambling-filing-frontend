@@ -257,7 +257,7 @@ contactHmrc.heading = Under-declared duty
 contactHmrc.caption = File a return for {0} to {1}
 contactHmrc.p1 = You cannot declare under-declared duty in this return. You should
 contactHmrc.link = Contact HRMC (opens in a new tab)
-contactHmrc.p2 = to discuss your under-declared duty.
+contactHmrc.p2 = to discuss this return.
 contactHmrc.p3 = You may continue with the rest of your return in the meantime.
 
 negativeDuty.title = Duty brought forward from your previous return

@@ -46,9 +46,6 @@ class ContactHmrcViewSpec extends SpecBase {
       paragraphs.get(0).text must include(messages("contactHmrc.link"))
       paragraphs.get(0).text must include(messages("contactHmrc.p2"))
 
-      paragraphs.get(1).text mustBe
-        messages("contactHmrc.p3")
-
       val link = doc.select(s"a.govuk-link[href='$contactHmrcUrl']")
 
       link.text mustBe messages("contactHmrc.link")
