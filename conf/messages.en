@@ -155,7 +155,7 @@ negativeDutyBroughtForwardInput.heading = What is the amount of duty brought for
 negativeDutyBroughtForwardInput.hint = Enter an amount in pounds and pence, like -£1,510.72
 negativeDutyBroughtForwardInput.error.required = Enter the amount of duty brought forward from your previous return
 negativeDutyBroughtForwardInput.error.invalid = Enter the amount of duty brought forward from your previous return in pounds and pence
-negativeDutyBroughtForwardInput.error.range = The amount of duty brought forward from your previous return must be between -£1 billion and £1 billion
+negativeDutyBroughtForwardInput.error.range = The amount of duty brought forward from your previous return must be between -£0.01 and -£1 billion
 
 mgdStandardRate.title = How much MGD at the standard rate do you owe?
 mgdStandardRate.heading = How much MGD at the standard rate do you owe?
