@@ -85,6 +85,37 @@ pageNotFound.p3.link = Desg Gymorth Gwasanaethau Ar-lein CThEF (yn agor tab newy
 pageNotFound.home.link = Parhau i’ch cyfrif
 pageNotFound.p3.after = os oes angen i chi siarad â rhywun.
 
+viewRegistrationCertificate.title = Registration certificate
+viewRegistrationCertificate.panel.title = Registration certificate
+viewRegistrationCertificate.panel.body = Your MGD registration number is {0}
+viewRegistrationCertificate.h2 = Registration details
+viewRegistrationCertificate.p1 = It may take up to 48 hours for any changes to the registration details to be shown on this certificate.
+
+viewRegistrationCertificate.registrationDate = Registration date
+viewRegistrationCertificate.certificateIssued = Certificate issued
+viewRegistrationCertificate.label.soleProprietor=Sole proprietor’s name
+viewRegistrationCertificate.label.unincorporatedBody=Unincorporated body’s name
+viewRegistrationCertificate.label.corporateBody=Corporate body’s name
+viewRegistrationCertificate.label.partnership=Partnership’s name
+viewRegistrationCertificate.label.limitedLiabilityPartnership=Limited liability partnership’s name
+viewRegistrationCertificate.label.default=-
+viewRegistrationCertificate.businessAddress = Business address
+viewRegistrationCertificate.typeOfBusiness = Type of business
+viewRegistrationCertificate.tradeClass = Trade class
+viewRegistrationCertificate.h2.upcoming = Upcoming return period end dates
+viewRegistrationCertificate.print = You can print this page for your records using the print function on your browser.
+viewRegistrationCertificate.dashboard.link = Return to your manage your gambling tax
+viewRegistrationCertificate.change-registration.link = Change registration details
+
+viewRegistrationCertificate.tradingName = Trading name
+viewRegistrationCertificate.partnershipDetails = Partnership registration details
+viewRegistrationCertificate.partner = Partner {0}
+viewRegistrationCertificate.groupDetails = Group registration details
+viewRegistrationCertificate.representativeMember = Representative member
+viewRegistrationCertificate.repMemberAddress = Representative member's address
+viewRegistrationCertificate.groupMembers = Group members
+viewRegistrationCertificate.groupMember = Group member {0}
+
 machinesAvailable.title = Peiriannau sydd ar gael
 machinesAvailable.heading = Sawl peiriant a oedd ar gael i’w chwarae ar ddiwedd cyfnod y datganiad hwn?
 machinesAvailable.caption = Cyflwyno datganiad ar gyfer {0} i {1}
@@ -116,6 +147,14 @@ mgdLowerRate.error.required = Nodwch faint o MGD ar y gyfradd is sy’n ddyledus
 mgdLowerRate.error.invalid = Nodwch swm eich MGD ar y gyfradd is mewn punnoedd a cheiniogau
 mgdLowerRate.error.range = Mae’n rhaid i’ch MGD ar y gyfradd is fod rhwng -£1 biliwn a £1 biliwn
 mgdLowerRate.error.dutyExceedsNetTakings = Nodwch swm sy’n is na chyfanswm eich derbyniadau net
+
+negativeDutyBroughtForwardInput.caption = Cyflwyno datganiad ar gyfer {0} i {1}
+negativeDutyBroughtForwardInput.title = Beth yw swm y doll a ddygwyd ymlaen o’ch datganiad blaenorol?
+negativeDutyBroughtForwardInput.heading = Beth yw swm y doll a ddygwyd ymlaen o’ch datganiad blaenorol?
+negativeDutyBroughtForwardInput.hint = Nodwch swm mewn punnoedd a cheiniogau, fel -£1,510.72
+negativeDutyBroughtForwardInput.error.required = Nodwch swm y doll a ddygwyd ymlaen o’ch datganiad blaenorol
+negativeDutyBroughtForwardInput.error.invalid = Nodwch swm y doll a ddygwyd ymlaen o’ch datganiad blaenorol mewn punnoedd a cheiniogau
+negativeDutyBroughtForwardInput.error.range = Mae’n rhaid i swm y doll a ddygwyd ymlaen o’ch datganiad blaenorol fod rhwng -£0.01 a -£1 biliwn
 
 mgdStandardRate.title = Faint o MGD ar y gyfradd safonol sy’n ddyledus gennych?
 mgdStandardRate.heading = Faint o MGD ar y gyfradd safonol sy’n ddyledus gennych?
@@ -248,14 +287,6 @@ underDeclaredDutyReasonableCare.title = Natur y gwall
 underDeclaredDutyReasonableCare.heading = A wnaethoch fethu â chymryd gofal rhesymol pan wnaethoch danddatgan eich toll?
 underDeclaredDutyReasonableCare.caption = Cyflwyno datganiad ar gyfer {0} i {1}
 underDeclaredDutyReasonableCare.error.required = Dewiswch ‘Iawn’ os mai methu â chymryd gofal rhesymol a wnaeth arwaith at y doll yn cael ei danddatgan
-
-negativeDutyBroughtForwardInput.caption = Cyflwyno datganiad ar gyfer {0} i {1}
-negativeDutyBroughtForwardInput.title = Beth yw swm y doll a ddygwyd ymlaen o’ch datganiad blaenorol?
-negativeDutyBroughtForwardInput.heading = Beth yw swm y doll a ddygwyd ymlaen o’ch datganiad blaenorol?
-negativeDutyBroughtForwardInput.hint = Nodwch swm mewn punnoedd a cheiniogau, fel -£1,510.72
-negativeDutyBroughtForwardInput.error.required = Nodwch swm y doll a ddygwyd ymlaen o’ch datganiad blaenorol
-negativeDutyBroughtForwardInput.error.invalid = Nodwch swm y doll a ddygwyd ymlaen o’ch datganiad blaenorol mewn punnoedd a cheiniogau
-negativeDutyBroughtForwardInput.error.range = Mae’n rhaid i swm y doll a ddygwyd ymlaen o’ch datganiad blaenorol fod rhwng -£0.01 a -£1 biliwn
 
 contactHmrc.title = Toll a danddatganwyd
 contactHmrc.heading = Toll a danddatganwyd
