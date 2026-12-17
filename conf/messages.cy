@@ -27,9 +27,9 @@ error.title.prefix = Gwall:
 error.prefix = Gwall
 error.summary.title = Mae problem
 
-index.title = Welcome to the filing Machine Game Duty
-index.heading = Welcome to the filing Machine Game Duty
-index.guidance = Welcome to your new frontend. Please see the README file for a guide to getting started.
+index.title = Croeso i’r gwasanaeth cyflwyno Datganiadau Toll Peiriannau Hapchwarae
+index.heading = Croeso i’r gwasanaeth cyflwyno Datganiadau Toll Peiriannau Hapchwarae
+index.guidance = Croeso i’ch pen blaen newydd. Gweler y ffeil README am arweiniad ynghylch sut i ddechrau arni.
 
 checkYourAnswers.title = Gwiriwch eich atebion
 checkYourAnswers.heading = Gwiriwch eich atebion
@@ -51,11 +51,12 @@ checkYourAnswers.underDeclaredDutyReasonableCare.question = A wnaethoch fethu â
 checkYourAnswers.underDeclaredDutyLimits.question = A yw’r swm yr ydych am ei ddatgan o fewn y terfynau hyn?
 checkYourAnswers.totalUnderDeclaredDuty.question = Toll a danddatganwyd o gyfnodau blaenorol
 
-journeyRecovery.continue.title = Sorry, there is a problem with the service
-journeyRecovery.continue.heading = Sorry, there is a problem with the service
+journeyRecovery.continue.title = Mae’n ddrwg gennym – mae problem gyda’r gwasanaeth hwn
+journeyRecovery.continue.heading = Mae’n ddrwg gennym – mae problem gyda’r gwasanaeth hwn
 journeyRecovery.continue.guidance = [Add content to explain how to proceed.]
-journeyRecovery.startAgain.title = Sorry, there is a problem with the service
-journeyRecovery.startAgain.heading = Sorry, there is a problem with the service
+
+journeyRecovery.startAgain.title = Mae’n ddrwg gennym – mae problem gyda’r gwasanaeth hwn
+journeyRecovery.startAgain.heading = Mae’n ddrwg gennym – mae problem gyda’r gwasanaeth hwn
 journeyRecovery.startAgain.guidance = [Add content to explain why the user needs to start again.]
 
 signedOut.title = Er eich diogelwch, gwnaethom eich allgofnodi
@@ -119,11 +120,11 @@ viewRegistrationCertificate.groupMember = Group member {0}
 machinesAvailable.title = Peiriannau sydd ar gael
 machinesAvailable.heading = Sawl peiriant a oedd ar gael i’w chwarae ar ddiwedd cyfnod y datganiad hwn?
 machinesAvailable.caption = Cyflwyno datganiad ar gyfer {0} i {1}
-machinesAvailable.error.required = Enter the number of machines
+machinesAvailable.error.required = Nodwch nifer y peiriannau
 machinesAvailable.error.negative = The number of machines must be 0 or more
-machinesAvailable.error.maximum = The number of machines must be less than 10 million
-machinesAvailable.error.nonNumeric = The number of machines must be a number
-machinesAvailable.error.wholeNumber = The number of machines must be a whole number
+machinesAvailable.error.maximum = Mae’n rhaid i nifer y peiriannau fod yn llai na 10 miliwn
+machinesAvailable.error.nonNumeric = Mae’n rhaid i nifer y peiriannau fod yn rhif
+machinesAvailable.error.wholeNumber = Mae’n rhaid i nifer y peiriannau fod yn rhif cyfan
 
 introduction.title = Cyflwyno datganiad
 introduction.heading = Cyflwyno datganiad ar gyfer {0} i {1}
