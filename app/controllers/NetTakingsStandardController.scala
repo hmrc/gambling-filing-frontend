@@ -49,7 +49,10 @@ class NetTakingsStandardController @Inject() (
   val form = formProvider()
 
   def onPageLoad(mode: Mode): Action[AnyContent] =
-    (authorise andThen validate andThen getData andThen journeyComplete andThen reachable(NetTakingsStandardPage, mode)) { implicit request =>
+    (authorise andThen validate andThen getData andThen journeyComplete andThen reachable(NetTakingsStandardPage,
+                                                                                          mode,
+                                                                                          routes.NetTakingsStandardController.onPageLoad
+                                                                                         )) { implicit request =>
       request.userAnswers
         .flatMap(_.get(SelectReturnPage))
         .fold(Redirect(controllers.routes.SelectReturnController.onPageLoad())) { selectedReturn =>
@@ -59,7 +62,10 @@ class NetTakingsStandardController @Inject() (
     }
 
   def onSubmit(mode: Mode): Action[AnyContent] =
-    (authorise andThen validate andThen getData andThen journeyComplete andThen reachable(NetTakingsStandardPage, mode)).async { implicit request =>
+    (authorise andThen validate andThen getData andThen journeyComplete andThen reachable(NetTakingsStandardPage,
+                                                                                          mode,
+                                                                                          routes.NetTakingsStandardController.onPageLoad
+                                                                                         )).async { implicit request =>
       request.userAnswers
         .flatMap(_.get(SelectReturnPage))
         .fold(Future.successful(Redirect(controllers.routes.SelectReturnController.onPageLoad()))) { selectedReturn =>

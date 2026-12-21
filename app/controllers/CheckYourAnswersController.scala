@@ -18,7 +18,7 @@ package controllers
 
 import com.google.inject.Inject
 import controllers.actions.*
-import models.{CheckMode, NormalMode, UserAnswers}
+import models.{CheckMode, UserAnswers}
 import scala.util.Try
 import navigation.CheckYourAnswersValidator
 import pages.*
@@ -57,7 +57,8 @@ class CheckYourAnswersController @Inject() (
         lower    <- if (!isValidLowerRate(answers)) answers.remove(MgdLowerRatePage) else Try(answers)
         standard <- if (!isValidStandardRate(lower)) lower.remove(MgdStandardRatePage) else Try(lower)
         higher   <- if (!isValidHigherRate(standard)) standard.remove(MgdHigherRatePage) else Try(standard)
-        result   <- if (!isValidUnderDeclaredDuty(higher)) higher.remove(TotalUnderDeclaredDutyPage) else Try(higher)
+        udd      <- if (!isValidUnderDeclaredDuty(higher)) higher.remove(TotalUnderDeclaredDutyPage) else Try(higher)
+        result   <- udd.set(CheckYourAnswersReachedPage, true)
       } yield result
 
       for {
@@ -67,9 +68,9 @@ class CheckYourAnswersController @Inject() (
         val backLink =
           updatedAnswers.get(NegativeDutyPage) match {
             case Some(false) =>
-              Some(routes.NegativeDutyController.onPageLoad(NormalMode).url)
+              Some(routes.NegativeDutyController.onPageLoad(CheckMode).url)
             case _ =>
-              Some(routes.NegativeDutyBroughtForwardInputController.onPageLoad(NormalMode).url)
+              Some(routes.NegativeDutyBroughtForwardInputController.onPageLoad(CheckMode).url)
           }
 
         updatedAnswers.get(SelectReturnPage).fold(Redirect(controllers.routes.SelectReturnController.onPageLoad())) { selectedReturn =>

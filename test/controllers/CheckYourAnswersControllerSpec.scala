@@ -17,7 +17,7 @@
 package controllers
 
 import base.SpecBase
-import models.{CheckMode, NormalMode, SelectedReturn, UserAnswers}
+import models.{CheckMode, SelectedReturn, UserAnswers}
 import pages.{MachinesAvailablePage, SelectReturnPage}
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
@@ -64,7 +64,7 @@ class CheckYourAnswersControllerSpec extends SpecBase with SummaryListFluency wi
 
         val result = route(application, request).value
 
-        val backLink = Some(routes.NegativeDutyBroughtForwardInputController.onPageLoad(NormalMode).url)
+        val backLink = Some(routes.NegativeDutyBroughtForwardInputController.onPageLoad(CheckMode).url)
 
         val view = application.injector.instanceOf[CheckYourAnswersView]
         implicit val msgs: play.api.i18n.Messages = messages(application)
@@ -126,6 +126,24 @@ class CheckYourAnswersControllerSpec extends SpecBase with SummaryListFluency wi
         val doc = org.jsoup.Jsoup.parse(contentAsString(result))
         val link = doc.select(s"""a[href="$machinesUrl"]""").first()
         link.text() mustEqual msgs("checkYourAnswers.enterNumber")
+      }
+    }
+
+    "must return OK with a back link to the Negative duty change page when there is no negative duty" in {
+
+      val answers = userAnswersWithMachinesAvailable.set(NegativeDutyPage, false).success.value
+
+      val application = applicationBuilder(userAnswers = Some(answers)).build()
+
+      running(application) {
+        val request = FakeRequest(GET, routes.CheckYourAnswersController.onPageLoad().url)
+
+        val result = route(application, request).value
+
+        status(result) mustEqual OK
+
+        val doc = org.jsoup.Jsoup.parse(contentAsString(result))
+        doc.select(".govuk-back-link").attr("href") mustEqual routes.NegativeDutyController.onPageLoad(CheckMode).url
       }
     }
 
@@ -246,7 +264,7 @@ class CheckYourAnswersControllerSpec extends SpecBase with SummaryListFluency wi
           .success
           .value
 
-      val expectedAnswers = answers.remove(TotalUnderDeclaredDutyPage).success.value
+      val expectedAnswers = answers.remove(TotalUnderDeclaredDutyPage).success.value.set(CheckYourAnswersReachedPage, true).success.value
       val mockSessionRepository = mock[SessionRepository]
 
       when(mockSessionRepository.set(any[UserAnswers])).thenReturn(Future.successful(true))
@@ -291,7 +309,29 @@ class CheckYourAnswersControllerSpec extends SpecBase with SummaryListFluency wi
         val result = route(application, request).value
         status(result) mustEqual OK
 
-        verify(mockSessionRepository).set(answers)
+        verify(mockSessionRepository).set(answers.set(CheckYourAnswersReachedPage, true).success.value)
+      }
+    }
+
+    "must record that the user has reached CYA" in {
+
+      val answers = userAnswersWithMachinesAvailable
+
+      val mockSessionRepository = mock[SessionRepository]
+
+      when(mockSessionRepository.set(any[UserAnswers])).thenReturn(Future.successful(true))
+
+      val application =
+        applicationBuilder(userAnswers = Some(answers))
+          .overrides(bind[SessionRepository].toInstance(mockSessionRepository))
+          .build()
+
+      running(application) {
+        val request = FakeRequest(GET, routes.CheckYourAnswersController.onPageLoad().url)
+        val result = route(application, request).value
+        status(result) mustEqual OK
+
+        verify(mockSessionRepository).set(answers.set(CheckYourAnswersReachedPage, true).success.value)
       }
     }
 

@@ -17,7 +17,7 @@
 package models
 
 import base.SpecBase
-import pages.{MachinesAvailablePage, SelectReturnPage}
+import pages.{CheckYourAnswersReachedPage, MachinesAvailablePage, SelectReturnPage}
 
 import java.time.LocalDate
 
@@ -60,6 +60,34 @@ class UserAnswersSpec extends SpecBase {
       result.get(SelectReturnPage).value mustEqual periodB
       result.get(MachinesAvailablePage) mustBe None
       result.journeyComplete mustBe false
+    }
+
+    "must clear the CYA reached flag but keep answers when re-selecting the same period" in {
+      val answers = emptyUserAnswers
+        .selectPeriod(periodA)
+        .flatMap(_.set(MachinesAvailablePage, 12L))
+        .flatMap(_.set(CheckYourAnswersReachedPage, true))
+        .success
+        .value
+
+      val result = answers.selectPeriod(periodA).success.value
+
+      result.get(SelectReturnPage).value mustEqual periodA
+      result.get(MachinesAvailablePage).value mustEqual 12L
+      result.get(CheckYourAnswersReachedPage) mustBe None
+    }
+
+    "must clear the CYA reached flag when selecting a different period" in {
+      val answers = emptyUserAnswers
+        .selectPeriod(periodA)
+        .flatMap(_.set(CheckYourAnswersReachedPage, true))
+        .success
+        .value
+
+      val result = answers.selectPeriod(periodB).success.value
+
+      result.get(SelectReturnPage).value mustEqual periodB
+      result.get(CheckYourAnswersReachedPage) mustBe None
     }
 
     "must set journeyComplete flag to false when selecting the same period and journeyComplete flag is true" in {

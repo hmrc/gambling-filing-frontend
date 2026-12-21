@@ -41,27 +41,28 @@ class ContactHmrcController @Inject() (
 ) extends BaseFilingController {
 
   def onPageLoad(mode: Mode): Action[AnyContent] =
-    (authorise andThen getData andThen journeyComplete andThen reachable(ContactHmrcPage, mode)).async { implicit request =>
-      request.userAnswers
-        .flatMap(_.get(SelectReturnPage))
-        .fold(
-          Future.successful(
-            Redirect(
-              controllers.routes.SelectReturnController.onPageLoad()
-            )
-          )
-        ) { selectedReturn =>
-          val userAnswers = request.userAnswers.getOrElse(UserAnswers(request.regNum))
-
-          Future.successful(
-            Ok(
-              view(
-                selectedReturn = selectedReturn,
-                contactHmrcUrl = appConfig.contactHmrcUrl,
-                continueUrl    = navigator.nextPage(ContactHmrcPage, mode, userAnswers).url
+    (authorise andThen getData andThen journeyComplete andThen reachable(ContactHmrcPage, mode, routes.ContactHmrcController.onPageLoad)).async {
+      implicit request =>
+        request.userAnswers
+          .flatMap(_.get(SelectReturnPage))
+          .fold(
+            Future.successful(
+              Redirect(
+                controllers.routes.SelectReturnController.onPageLoad()
               )
             )
-          )
-        }
+          ) { selectedReturn =>
+            val userAnswers = request.userAnswers.getOrElse(UserAnswers(request.regNum))
+
+            Future.successful(
+              Ok(
+                view(
+                  selectedReturn = selectedReturn,
+                  contactHmrcUrl = appConfig.contactHmrcUrl,
+                  continueUrl    = navigator.nextPage(ContactHmrcPage, mode, userAnswers).url
+                )
+              )
+            )
+          }
     }
 }
