@@ -36,6 +36,7 @@ class NegativeDutyController @Inject() (
   authorise: AuthorisedAction,
   getData: DataRetrievalAction,
   journeyComplete: JourneyCompleteAction,
+  reachable: ReachablePageFilter,
   formProvider: NegativeDutyFormProvider,
   val controllerComponents: MessagesControllerComponents,
   view: NegativeDutyView
@@ -44,44 +45,48 @@ class NegativeDutyController @Inject() (
 
   private val form = formProvider()
 
-  def onPageLoad(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen journeyComplete).async { implicit request =>
-    request.userAnswers.flatMap(_.get(SelectReturnPage)) match {
-      case None =>
-        logger.info(s"[onPageLoad] no selectedReturn found for regNum=${request.regNum}")
-        Future.successful(Redirect(controllers.routes.SelectReturnController.onPageLoad()))
-      case Some(selectedReturn) =>
-        val preparedForm = request.userAnswers.flatMap(_.get(NegativeDutyPage)).fold(form)(form.fill)
+  def onPageLoad(mode: Mode): Action[AnyContent] =
+    (authorise andThen getData andThen journeyComplete andThen reachable(NegativeDutyPage, mode, routes.NegativeDutyController.onPageLoad)).async {
+      implicit request =>
+        request.userAnswers.flatMap(_.get(SelectReturnPage)) match {
+          case None =>
+            logger.info(s"[onPageLoad] no selectedReturn found for regNum=${request.regNum}")
+            Future.successful(Redirect(controllers.routes.SelectReturnController.onPageLoad()))
+          case Some(selectedReturn) =>
+            val preparedForm = request.userAnswers.flatMap(_.get(NegativeDutyPage)).fold(form)(form.fill)
 
-        Future.successful(
-          Ok(view(preparedForm, mode, selectedReturn))
-        )
+            Future.successful(
+              Ok(view(preparedForm, mode, selectedReturn))
+            )
+        }
     }
-  }
 
-  def onSubmit(mode: Mode): Action[AnyContent] = (authorise andThen getData andThen journeyComplete).async { implicit request =>
-    request.userAnswers.flatMap(_.get(SelectReturnPage)) match {
-      case None =>
-        logger.info(s"[onSubmit] no selectedReturn found for regNum=${request.regNum}")
-        Future.successful(Redirect(controllers.routes.SelectReturnController.onPageLoad()))
-      case Some(selectedReturn) =>
-        form
-          .bindFromRequest()
-          .fold(
-            formWithErrors =>
-              Future.successful(
-                BadRequest(
-                  view(formWithErrors, mode, selectedReturn)
-                )
-              ),
-            value => {
-              val userAnswers = request.userAnswers.getOrElse(UserAnswers(request.regNum))
+  def onSubmit(mode: Mode): Action[AnyContent] =
+    (authorise andThen getData andThen journeyComplete andThen reachable(NegativeDutyPage, mode, routes.NegativeDutyController.onPageLoad)).async {
+      implicit request =>
+        request.userAnswers.flatMap(_.get(SelectReturnPage)) match {
+          case None =>
+            logger.info(s"[onSubmit] no selectedReturn found for regNum=${request.regNum}")
+            Future.successful(Redirect(controllers.routes.SelectReturnController.onPageLoad()))
+          case Some(selectedReturn) =>
+            form
+              .bindFromRequest()
+              .fold(
+                formWithErrors =>
+                  Future.successful(
+                    BadRequest(
+                      view(formWithErrors, mode, selectedReturn)
+                    )
+                  ),
+                value => {
+                  val userAnswers = request.userAnswers.getOrElse(UserAnswers(request.regNum))
 
-              for {
-                updatedAnswers <- Future.fromTry(userAnswers.set(NegativeDutyPage, value))
-                _              <- sessionRepository.set(updatedAnswers)
-              } yield Redirect(navigator.nextPage(NegativeDutyPage, mode, updatedAnswers))
-            }
-          )
+                  for {
+                    updatedAnswers <- Future.fromTry(userAnswers.set(NegativeDutyPage, value))
+                    _              <- sessionRepository.set(updatedAnswers)
+                  } yield Redirect(navigator.nextPage(NegativeDutyPage, mode, updatedAnswers))
+                }
+              )
+        }
     }
-  }
 }

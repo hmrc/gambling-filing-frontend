@@ -20,7 +20,7 @@ import base.SpecBase
 import config.FrontendAppConfig
 import models.{CheckMode, NormalMode, Regime, SelectedReturn, UserAnswers}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.{SelectReturnPage, UnderDeclaredDutyPage, UnderDeclaredDutyReasonableCarePage}
+import pages.{CheckYourAnswersReachedPage, SelectReturnPage, UnderDeclaredDutyPage, UnderDeclaredDutyReasonableCarePage}
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import views.html.ContactHmrcView
@@ -84,6 +84,9 @@ class ContactHmrcControllerSpec extends SpecBase with MockitoSugar {
               .success
               .value
               .set(UnderDeclaredDutyReasonableCarePage, true)
+              .success
+              .value
+              .set(CheckYourAnswersReachedPage, true)
               .success
               .value
           ),

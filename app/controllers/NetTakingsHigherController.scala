@@ -49,7 +49,10 @@ class NetTakingsHigherController @Inject() (
   val form = formProvider()
 
   def onPageLoad(mode: Mode): Action[AnyContent] =
-    (authorise andThen validate andThen getData andThen journeyComplete andThen reachable(NetTakingsHigherPage, mode)) { implicit request =>
+    (authorise andThen validate andThen getData andThen journeyComplete andThen reachable(NetTakingsHigherPage,
+                                                                                          mode,
+                                                                                          routes.NetTakingsHigherController.onPageLoad
+                                                                                         )) { implicit request =>
       request.userAnswers
         .flatMap(_.get(SelectReturnPage))
         .fold(Redirect(controllers.routes.SelectReturnController.onPageLoad())) { selectedReturn =>
@@ -59,22 +62,23 @@ class NetTakingsHigherController @Inject() (
     }
 
   def onSubmit(mode: Mode): Action[AnyContent] =
-    (authorise andThen getData andThen journeyComplete andThen reachable(NetTakingsHigherPage, mode)).async { implicit request =>
-      request.userAnswers
-        .flatMap(_.get(SelectReturnPage))
-        .fold(Future.successful(Redirect(controllers.routes.SelectReturnController.onPageLoad()))) { selectedReturn =>
-          form
-            .bindFromRequest()
-            .fold(
-              formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode, selectedReturn))),
-              value => {
-                val userAnswers = request.userAnswers.getOrElse(UserAnswers(request.regNum))
-                for {
-                  updatedAnswers <- Future.fromTry(userAnswers.set(NetTakingsHigherPage, value))
-                  _              <- sessionRepository.set(updatedAnswers)
-                } yield Redirect(navigator.nextPage(NetTakingsHigherPage, mode, updatedAnswers))
-              }
-            )
-        }
-    }
+    (authorise andThen getData andThen journeyComplete andThen reachable(NetTakingsHigherPage, mode, routes.NetTakingsHigherController.onPageLoad))
+      .async { implicit request =>
+        request.userAnswers
+          .flatMap(_.get(SelectReturnPage))
+          .fold(Future.successful(Redirect(controllers.routes.SelectReturnController.onPageLoad()))) { selectedReturn =>
+            form
+              .bindFromRequest()
+              .fold(
+                formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode, selectedReturn))),
+                value => {
+                  val userAnswers = request.userAnswers.getOrElse(UserAnswers(request.regNum))
+                  for {
+                    updatedAnswers <- Future.fromTry(userAnswers.set(NetTakingsHigherPage, value))
+                    _              <- sessionRepository.set(updatedAnswers)
+                  } yield Redirect(navigator.nextPage(NetTakingsHigherPage, mode, updatedAnswers))
+                }
+              )
+          }
+      }
 }

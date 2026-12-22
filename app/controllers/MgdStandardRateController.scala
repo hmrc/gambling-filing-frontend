@@ -45,7 +45,10 @@ class MgdStandardRateController @Inject() (
     extends BaseFilingController {
 
   def onPageLoad(mode: Mode): Action[AnyContent] =
-    (authorise andThen validate andThen getData andThen journeyComplete andThen reachable(MgdStandardRatePage, mode)).async { implicit request =>
+    (authorise andThen validate andThen getData andThen journeyComplete andThen reachable(MgdStandardRatePage,
+                                                                                          mode,
+                                                                                          routes.MgdStandardRateController.onPageLoad
+                                                                                         )).async { implicit request =>
       request.userAnswers.flatMap(_.get(SelectReturnPage)) match {
         case None =>
           logger.info(s" no selectedReturn found for regNum=${request.regNum}")
@@ -60,30 +63,31 @@ class MgdStandardRateController @Inject() (
     }
 
   def onSubmit(mode: Mode): Action[AnyContent] =
-    (authorise andThen getData andThen journeyComplete andThen reachable(MgdStandardRatePage, mode)).async { implicit request =>
-      request.userAnswers match {
-        case None => Future.successful(Redirect(controllers.routes.JourneyRecoveryController.onPageLoad()))
-        case Some(userAnswers) =>
-          userAnswers.get(SelectReturnPage) match {
-            case None =>
-              logger.info(s" no selectedReturn found for regNum=${request.regNum}")
-              Future.successful(Redirect(controllers.routes.SelectReturnController.onPageLoad()))
+    (authorise andThen getData andThen journeyComplete andThen reachable(MgdStandardRatePage, mode, routes.MgdStandardRateController.onPageLoad))
+      .async { implicit request =>
+        request.userAnswers match {
+          case None => Future.successful(Redirect(controllers.routes.JourneyRecoveryController.onPageLoad()))
+          case Some(userAnswers) =>
+            userAnswers.get(SelectReturnPage) match {
+              case None =>
+                logger.info(s" no selectedReturn found for regNum=${request.regNum}")
+                Future.successful(Redirect(controllers.routes.SelectReturnController.onPageLoad()))
 
-            case Some(selectedReturn) =>
-              val netTakings = userAnswers.get(NetTakingsStandardPage)
-              formProvider(netTakings)
-                .bindFromRequest()
-                .fold(
-                  formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode, selectedReturn))),
-                  value =>
-                    for {
-                      updatedAnswers <- Future.fromTry(userAnswers.set(MgdStandardRatePage, value))
-                      _              <- sessionRepository.set(updatedAnswers)
-                    } yield Redirect(
-                      navigator.nextPage(MgdStandardRatePage, mode, updatedAnswers)
-                    )
-                )
-          }
+              case Some(selectedReturn) =>
+                val netTakings = userAnswers.get(NetTakingsStandardPage)
+                formProvider(netTakings)
+                  .bindFromRequest()
+                  .fold(
+                    formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode, selectedReturn))),
+                    value =>
+                      for {
+                        updatedAnswers <- Future.fromTry(userAnswers.set(MgdStandardRatePage, value))
+                        _              <- sessionRepository.set(updatedAnswers)
+                      } yield Redirect(
+                        navigator.nextPage(MgdStandardRatePage, mode, updatedAnswers)
+                      )
+                  )
+            }
+        }
       }
-    }
 }

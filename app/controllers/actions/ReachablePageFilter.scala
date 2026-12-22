@@ -17,27 +17,57 @@
 package controllers.actions
 
 import controllers.routes
-import models.{CheckMode, Mode}
+import models.{CheckMode, Mode, NormalMode}
 import models.requests.OptionalDataRequest
 import navigation.CheckYourAnswersValidator
-import pages.Page
+import pages.{CheckYourAnswersReachedPage, Page}
 import play.api.mvc.Results.Redirect
-import play.api.mvc.{ActionFilter, Result}
+import play.api.mvc.{ActionFilter, Call, Result}
 
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class ReachablePageFilter @Inject() (implicit ec: ExecutionContext) {
 
-  def apply(page: Page, mode: Mode): ActionFilter[OptionalDataRequest] =
+  /** Guards a question page so users stay in the journey they are in. Uses the CYA (Check Your Answers) reached flag to distinguish between the
+    * first-time journey and the CYA change loop:
+    *   - NormalMode after CYA reached: redirect to the same question in CheckMode, or to CYA if the question does not apply.
+    *   - CheckMode before CYA reached: redirect to the first unanswered question in NormalMode, or to CYA if all answered.
+    *   - CheckMode for a question that does not apply to the current answers: redirect to CYA.
+    *   - otherwise the request continues.
+    *
+    * @param page
+    *   The page being guarded.
+    * @param mode
+    *   Mode from the requested URL.
+    * @param pageRoute
+    *   Route of the guarded page, used to build its CheckMode URL.
+    * @return
+    *   None to let the request proceed otherwise a Redirect to the route the user should be on.
+    */
+  def apply(page: Page, mode: Mode, pageRoute: Mode => Call): ActionFilter[OptionalDataRequest] =
     new ActionFilter[OptionalDataRequest] {
       override protected def executionContext: ExecutionContext = ec
 
       override protected def filter[A](request: OptionalDataRequest[A]): Future[Option[Result]] =
         Future.successful(
-          Option.when(mode == CheckMode && request.userAnswers.exists(ua => !CheckYourAnswersValidator.isReachable(page)(ua)))(
-            Redirect(routes.CheckYourAnswersController.onPageLoad())
-          )
+          request.userAnswers.flatMap { ua =>
+            val cyaReached = ua.get(CheckYourAnswersReachedPage).contains(true)
+            mode match {
+              case NormalMode if cyaReached && CheckYourAnswersValidator.isReachable(page)(ua) =>
+                Some(Redirect(pageRoute(CheckMode)))
+              case NormalMode if cyaReached =>
+                Some(Redirect(routes.CheckYourAnswersController.onPageLoad()))
+              case CheckMode if !cyaReached =>
+                Some(
+                  Redirect(CheckYourAnswersValidator.checkForMissingAnswers(ua, NormalMode).getOrElse(routes.CheckYourAnswersController.onPageLoad()))
+                )
+              case CheckMode if !CheckYourAnswersValidator.isReachable(page)(ua) =>
+                Some(Redirect(routes.CheckYourAnswersController.onPageLoad()))
+              case _ =>
+                None
+            }
+          }
         )
     }
 }

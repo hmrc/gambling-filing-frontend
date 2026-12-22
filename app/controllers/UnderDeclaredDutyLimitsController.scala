@@ -46,7 +46,10 @@ class UnderDeclaredDutyLimitsController @Inject() (
   private val form = formProvider()
 
   def onPageLoad(mode: Mode): Action[AnyContent] =
-    (authorise andThen getData andThen journeyComplete andThen reachable(UnderDeclaredDutyLimitsPage, mode)).async { implicit request =>
+    (authorise andThen getData andThen journeyComplete andThen reachable(UnderDeclaredDutyLimitsPage,
+                                                                         mode,
+                                                                         routes.UnderDeclaredDutyLimitsController.onPageLoad
+                                                                        )).async { implicit request =>
       request.userAnswers.flatMap(_.get(SelectReturnPage)) match {
         case None =>
           logger.info(s"[onPageLoad] no selectedReturn found for regNum=${request.regNum}")
@@ -59,7 +62,10 @@ class UnderDeclaredDutyLimitsController @Inject() (
     }
 
   def onSubmit(mode: Mode): Action[AnyContent] =
-    (authorise andThen getData andThen journeyComplete andThen reachable(UnderDeclaredDutyLimitsPage, mode)).async { implicit request =>
+    (authorise andThen getData andThen journeyComplete andThen reachable(UnderDeclaredDutyLimitsPage,
+                                                                         mode,
+                                                                         routes.UnderDeclaredDutyLimitsController.onPageLoad
+                                                                        )).async { implicit request =>
       request.userAnswers.flatMap(_.get(SelectReturnPage)) match {
         case None =>
           logger.info(s"[onSubmit] no selectedReturn found for regNum=${request.regNum}")
