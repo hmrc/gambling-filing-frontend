@@ -17,7 +17,7 @@
 package controllers
 
 import base.SpecBase
-import models.{CheckMode, SelectedReturn, UserAnswers}
+import models.{CheckMode, NormalMode, SelectedReturn, UserAnswers}
 import pages.{MachinesAvailablePage, SelectReturnPage}
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
@@ -64,7 +64,7 @@ class CheckYourAnswersControllerSpec extends SpecBase with SummaryListFluency wi
 
         val result = route(application, request).value
 
-        val backLink = Some(routes.NegativeDutyBroughtForwardInputController.onPageLoad(CheckMode).url)
+        val backLink = Some(routes.NegativeDutyBroughtForwardInputController.onPageLoad(NormalMode).url)
 
         val view = application.injector.instanceOf[CheckYourAnswersView]
         implicit val msgs: play.api.i18n.Messages = messages(application)
@@ -129,7 +129,7 @@ class CheckYourAnswersControllerSpec extends SpecBase with SummaryListFluency wi
       }
     }
 
-    "must return OK with a back link to the Negative duty change page when there is no negative duty" in {
+    "must return OK with a back link to the Negative duty page when there is no negative duty" in {
 
       val answers = userAnswersWithMachinesAvailable.set(NegativeDutyPage, false).success.value
 
@@ -143,7 +143,7 @@ class CheckYourAnswersControllerSpec extends SpecBase with SummaryListFluency wi
         status(result) mustEqual OK
 
         val doc = org.jsoup.Jsoup.parse(contentAsString(result))
-        doc.select(".govuk-back-link").attr("href") mustEqual routes.NegativeDutyController.onPageLoad(CheckMode).url
+        doc.select(".govuk-back-link").attr("href") mustEqual routes.NegativeDutyController.onPageLoad(NormalMode).url
       }
     }
 

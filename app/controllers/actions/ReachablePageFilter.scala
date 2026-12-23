@@ -20,7 +20,7 @@ import controllers.routes
 import models.{CheckMode, Mode, NormalMode}
 import models.requests.OptionalDataRequest
 import navigation.CheckYourAnswersValidator
-import pages.{CheckYourAnswersReachedPage, Page}
+import pages.{CheckYourAnswersReachedPage, NegativeDutyBroughtForwardInputPage, NegativeDutyPage, Page}
 import play.api.mvc.Results.Redirect
 import play.api.mvc.{ActionFilter, Call, Result}
 
@@ -29,9 +29,13 @@ import scala.concurrent.{ExecutionContext, Future}
 
 class ReachablePageFilter @Inject() (implicit ec: ExecutionContext) {
 
+  // Last questions before CYA, the CYA Back link opens them in NormalMode
+  private val lastPages: Set[Page] = Set(NegativeDutyPage, NegativeDutyBroughtForwardInputPage)
+
   /** Guards a question page so users stay in the journey they are in. Uses the CYA (Check Your Answers) reached flag to distinguish between the
     * first-time journey and the CYA change loop:
-    *   - NormalMode after CYA reached: redirect to the same question in CheckMode, or to CYA if the question does not apply.
+    *   - NormalMode after CYA reached: redirect to the same question in CheckMode, or to CYA if the question does not apply. The last questions
+    *     before CYA are allowed, so the CYA Back link can open them.
     *   - CheckMode before CYA reached: redirect to the first unanswered question in NormalMode, or to CYA if all answered.
     *   - CheckMode for a question that does not apply to the current answers: redirect to CYA.
     *   - otherwise the request continues.
@@ -54,6 +58,8 @@ class ReachablePageFilter @Inject() (implicit ec: ExecutionContext) {
           request.userAnswers.flatMap { ua =>
             val cyaReached = ua.get(CheckYourAnswersReachedPage).contains(true)
             mode match {
+              case NormalMode if cyaReached && lastPages.contains(page) && CheckYourAnswersValidator.isReachable(page)(ua) =>
+                None
               case NormalMode if cyaReached && CheckYourAnswersValidator.isReachable(page)(ua) =>
                 Some(Redirect(pageRoute(CheckMode)))
               case NormalMode if cyaReached =>

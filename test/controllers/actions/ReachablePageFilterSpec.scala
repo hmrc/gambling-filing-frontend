@@ -112,6 +112,24 @@ class ReachablePageFilterSpec extends SpecBase {
       }
     }
 
+    "must allow the last NormalMode pages when the user has reached CYA" in {
+      val ua = allNoCyaReached.set(NegativeDutyPage, true).success.value
+      val application = applicationBuilder(userAnswers = Some(ua)).build()
+      running(application) {
+        status(route(application, FakeRequest(GET, routes.NegativeDutyController.onPageLoad(NormalMode).url)).value) mustEqual OK
+        status(route(application, FakeRequest(GET, routes.NegativeDutyBroughtForwardInputController.onPageLoad(NormalMode).url)).value) mustEqual OK
+      }
+    }
+
+    "must bounce the brought forward NormalMode page back to CYA when negative duty is No and the user has reached CYA" in {
+      val application = applicationBuilder(userAnswers = Some(allNoCyaReached)).build()
+      running(application) {
+        val result = route(application, FakeRequest(GET, routes.NegativeDutyBroughtForwardInputController.onPageLoad(NormalMode).url)).value
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual routes.CheckYourAnswersController.onPageLoad().url
+      }
+    }
+
     "must bounce an unreachable NormalMode page straight back to CYA when the user has reached CYA" in {
       val application = applicationBuilder(userAnswers = Some(allNoCyaReached)).build()
       running(application) {
