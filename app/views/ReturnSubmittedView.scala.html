@@ -61,7 +61,7 @@ showBackLink = false
 
     @paragraph(messages("confirmation.whatHappensNext.contact"))
 
-    @defining(s"${appConfig.managementFrontendUrl}/manage-your-machine-games-duty") { returnUrl =>
+    @defining(s"${appConfig.managementFrontendUrl}") { returnUrl =>
         <p class="govuk-body">
             <a class="govuk-link" href="@returnUrl">
                 @messages("confirmation.returnToAccount")

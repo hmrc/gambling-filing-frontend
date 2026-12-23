@@ -57,7 +57,7 @@ class ReturnSubmittedSpec extends SpecBase {
 
       val accountLink =
         doc
-          .select("""a[href$="/manage-your-machine-games-duty"]""")
+          .select("""a[href$="/manage-gambling-tax"]""")
           .last()
 
       accountLink.text mustBe
