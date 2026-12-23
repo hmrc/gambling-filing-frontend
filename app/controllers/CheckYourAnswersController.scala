@@ -18,7 +18,7 @@ package controllers
 
 import com.google.inject.Inject
 import controllers.actions.*
-import models.{CheckMode, UserAnswers}
+import models.{CheckMode, NormalMode, UserAnswers}
 import scala.util.Try
 import navigation.CheckYourAnswersValidator
 import pages.*
@@ -68,9 +68,9 @@ class CheckYourAnswersController @Inject() (
         val backLink =
           updatedAnswers.get(NegativeDutyPage) match {
             case Some(false) =>
-              Some(routes.NegativeDutyController.onPageLoad(CheckMode).url)
+              Some(routes.NegativeDutyController.onPageLoad(NormalMode).url)
             case _ =>
-              Some(routes.NegativeDutyBroughtForwardInputController.onPageLoad(CheckMode).url)
+              Some(routes.NegativeDutyBroughtForwardInputController.onPageLoad(NormalMode).url)
           }
 
         updatedAnswers.get(SelectReturnPage).fold(Redirect(controllers.routes.SelectReturnController.onPageLoad())) { selectedReturn =>
