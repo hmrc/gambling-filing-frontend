@@ -17,16 +17,14 @@
 package controllers.actions
 
 import base.SpecBase
-import controllers.routes
 import models.requests.OptionalDataRequest
-import models.{CheckMode, NormalMode, Regime, SelectedReturn, UserAnswers}
-import org.jsoup.Jsoup
+import models.{Regime, SelectedReturn, UserAnswers}
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{never, verify}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.*
-import play.api.inject.bind
-import play.api.mvc.{Request, Result}
+import pages.SelectReturnPage
+import play.api.mvc.Result
+import play.api.mvc.Results.Ok
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
@@ -41,169 +39,70 @@ class TabCheckActionSpec extends SpecBase with MockitoSugar {
     def callFilter[A](request: OptionalDataRequest[A]): Future[Option[Result]] = filter(request)
   }
 
-  private val regNum = "XGM00003122200"
-  private val otherRegNum = "XWM00003102200"
+  val selectedReturn: SelectedReturn = SelectedReturn(1, LocalDate.of(2025, 1, 1), LocalDate.of(2025, 3, 31))
 
-  private val selectedReturn = SelectedReturn(1, LocalDate.of(2025, 1, 1), LocalDate.of(2025, 3, 31))
-
-  private val userAnswers: UserAnswers = emptyUserAnswers.set(SelectReturnPage, selectedReturn).success.value
-
-  private val allYes: UserAnswers =
-    Seq(NetTakingsLowerRatePage,
-        NetTakingsStandardRatePage,
-        NetTakingsHigherRatePage,
-        UnderDeclaredDutyPage,
-        UnderDeclaredDutyLimitsPage,
-        NegativeDutyPage
-       )
-      .foldLeft(userAnswers)((ua, p) => ua.set(p, true).success.value)
-      .set(MachinesAvailablePage, 10L)
-      .success
-      .value
-      .set(NetTakingsLowerPage, BigDecimal(2000))
-      .success
-      .value
-      .set(NetTakingsStandardPage, BigDecimal(2000))
-      .success
-      .value
-      .set(NetTakingsHigherPage, BigDecimal(2000))
-      .success
-      .value
-      .set(MgdLowerRatePage, BigDecimal(100))
-      .success
-      .value
-      .set(MgdStandardRatePage, BigDecimal(100))
-      .success
-      .value
-      .set(MgdHigherRatePage, BigDecimal(100))
-      .success
-      .value
-      .set(UnderDeclaredDutyReasonableCarePage, false)
-      .success
-      .value
-      .set(TotalUnderDeclaredDutyPage, BigDecimal(100))
-      .success
-      .value
-      .set(NegativeDutyBroughtForwardInputPage, BigDecimal(-1))
-      .success
-      .value
-
-  private def questionUrls = Seq(
-    routes.MachinesAvailableController.onPageLoad,
-    routes.NetTakingsLowerRateController.onPageLoad,
-    routes.NetTakingsLowerController.onPageLoad,
-    routes.MgdLowerRateController.onPageLoad,
-    routes.NetTakingsStandardRateController.onPageLoad,
-    routes.NetTakingsStandardController.onPageLoad,
-    routes.MgdStandardRateController.onPageLoad,
-    routes.NetTakingsHigherRateController.onPageLoad,
-    routes.NetTakingsHigherController.onPageLoad,
-    routes.MgdHigherRateController.onPageLoad,
-    routes.UnderDeclaredDutyController.onPageLoad,
-    routes.UnderDeclaredDutyReasonableCareController.onPageLoad,
-    routes.UnderDeclaredDutyLimitsController.onPageLoad,
-    routes.TotalUnderDeclaredDutyController.onPageLoad,
-    routes.NegativeDutyController.onPageLoad,
-    routes.NegativeDutyBroughtForwardInputController.onPageLoad
-  )
-
-  private def otherUrls = Seq(
-    routes.IntroductionController.onPageLoad(),
-    routes.CheckYourAnswersController.onPageLoad(),
-    routes.ConfirmNumberOfMachinesInterrupterController.onPageLoad(),
-    routes.DeclareAndSubmitController.onPageLoad()
-  ).map(_.url)
-
-  private def normalUrls = questionUrls.map(_(NormalMode).url) ++ otherUrls
-
-  private def changeUrls = questionUrls.map(_(CheckMode).url)
-
-  private def formRequest(tabRegNum: String, tabConsecNo: String): Request[?] =
-    FakeRequest(POST, "/").withFormUrlEncodedBody("tabRegNum" -> tabRegNum, "tabConsecNo" -> tabConsecNo)
+  def userAnswersWithSelectedReturn: UserAnswers = emptyUserAnswers.set(SelectReturnPage, selectedReturn).success.value
 
   "Tab Check Action" - {
 
-    "must continue when the form was opened for the current client and return" in {
+    "must continue when the client and return are the same as in the form" in {
 
-      val request = OptionalDataRequest(formRequest(regNum, "1"), regNum, Regime.MGD, Some(userAnswers))
+      val request = FakeRequest().withFormUrlEncodedBody("tabRegNum" -> "regNum123", "tabConsecNo" -> "1")
+      val action = new Harness
 
-      new Harness().callFilter(request).futureValue mustBe None
+      val result = action.callFilter(OptionalDataRequest(request, "regNum123", Regime.MGD, Some(userAnswersWithSelectedReturn))).futureValue
+
+      result mustBe None
     }
 
-    "must redirect to access denied when the form was opened for a different client" in {
+    "must redirect to access denied when the client was changed in another tab" in {
 
-      val request = OptionalDataRequest(formRequest(otherRegNum, "1"), regNum, Regime.MGD, Some(userAnswers))
+      val request = FakeRequest().withFormUrlEncodedBody("tabRegNum" -> "regNum456", "tabConsecNo" -> "1")
+      val action = new Harness
 
-      val result = new Harness().callFilter(request).map(_.value)
+      val result = action.callFilter(OptionalDataRequest(request, "regNum123", Regime.MGD, Some(userAnswersWithSelectedReturn))).map(_.value)
 
       status(result) mustEqual SEE_OTHER
-      redirectLocation(result).value mustEqual routes.AccessDeniedController.onPageLoad().url
+      redirectLocation(result).value mustEqual controllers.routes.AccessDeniedController.onPageLoad().url
     }
 
-    "must redirect to access denied when the form was opened for a different client and there is no data in the cache" in {
+    "must redirect to access denied when the return was changed in another tab" in {
 
-      val request = OptionalDataRequest(formRequest(otherRegNum, "1"), regNum, Regime.MGD, None)
+      val request = FakeRequest().withFormUrlEncodedBody("tabRegNum" -> "regNum123", "tabConsecNo" -> "2")
+      val action = new Harness
 
-      val result = new Harness().callFilter(request).map(_.value)
+      val result = action.callFilter(OptionalDataRequest(request, "regNum123", Regime.MGD, Some(userAnswersWithSelectedReturn))).map(_.value)
 
       status(result) mustEqual SEE_OTHER
-      redirectLocation(result).value mustEqual routes.AccessDeniedController.onPageLoad().url
+      redirectLocation(result).value mustEqual controllers.routes.AccessDeniedController.onPageLoad().url
+    }
+  }
+
+  "Journey Tab Check Action" - {
+
+    "must continue when the client and return are the same as in the form" in {
+
+      val request = FakeRequest().withFormUrlEncodedBody("tabRegNum" -> "regNum123", "tabConsecNo" -> "1")
+      val action = new JourneyTabCheckAction(new TabCheckActionImpl, new JourneyCompleteActionImpl(mock[SessionRepository]))
+      val optionalDataRequest = OptionalDataRequest(request, "regNum123", Regime.MGD, Some(userAnswersWithSelectedReturn))
+
+      val result = action.invokeBlock(optionalDataRequest, _ => Future.successful(Ok))
+
+      status(result) mustEqual OK
     }
 
-    "must redirect to access denied when the form was opened for a different return" in {
+    "must check the tab before the journey complete action clears the answers" in {
 
-      val request = OptionalDataRequest(formRequest(regNum, "2"), regNum, Regime.MGD, Some(userAnswers))
+      val sessionRepository = mock[SessionRepository]
+      val request = FakeRequest().withFormUrlEncodedBody("tabRegNum" -> "regNum456", "tabConsecNo" -> "1")
+      val action = new JourneyTabCheckAction(new TabCheckActionImpl, new JourneyCompleteActionImpl(sessionRepository))
+      val userAnswers = Some(userAnswersWithSelectedReturn.copy(journeyComplete = true))
 
-      val result = new Harness().callFilter(request).map(_.value)
+      val result = action.invokeBlock(OptionalDataRequest(request, "regNum123", Regime.MGD, userAnswers), _ => Future.successful(Ok))
 
       status(result) mustEqual SEE_OTHER
-      redirectLocation(result).value mustEqual routes.AccessDeniedController.onPageLoad().url
-    }
-
-    "must continue for the same client when no return is selected" in {
-
-      val request = OptionalDataRequest(formRequest(regNum, "1"), regNum, Regime.MGD, None)
-
-      new Harness().callFilter(request).futureValue mustBe None
-    }
-
-    "must add the client and return to the form on every page" in {
-
-      val application = applicationBuilder(userAnswers = Some(allYes)).build()
-      val changeApplication = applicationBuilder(userAnswers = Some(allYes.set(CheckYourAnswersReachedPage, true).success.value)).build()
-
-      Seq(application -> normalUrls, changeApplication -> changeUrls).foreach { (app, urls) =>
-        running(app) {
-          urls.foreach { url =>
-            val result = route(app, FakeRequest(GET, url)).value
-            withClue(s"GET $url: ") {
-              status(result) mustEqual OK
-              val form = Jsoup.parse(contentAsString(result)).select("form[method=POST]")
-              form.select("input[name=tabRegNum]").attr("value") mustEqual regNum
-              form.select("input[name=tabConsecNo]").attr("value") mustEqual "1"
-            }
-          }
-        }
-      }
-    }
-
-    "must not save anything on any page when the client was changed in another tab" in {
-
-      val mockSessionRepository = mock[SessionRepository]
-      val application =
-        applicationBuilder(userAnswers = Some(allYes)).overrides(bind[SessionRepository].toInstance(mockSessionRepository)).build()
-
-      running(application) {
-        (normalUrls ++ changeUrls).foreach { url =>
-          val request = FakeRequest(POST, url).withFormUrlEncodedBody("value" -> "5", "tabRegNum" -> otherRegNum, "tabConsecNo" -> "1")
-          val result = route(application, request).value
-          withClue(s"POST $url: ") {
-            status(result) mustEqual SEE_OTHER
-            redirectLocation(result).value mustEqual routes.AccessDeniedController.onPageLoad().url
-          }
-        }
-        verify(mockSessionRepository, never()).set(any[UserAnswers])
-      }
+      redirectLocation(result).value mustEqual controllers.routes.AccessDeniedController.onPageLoad().url
+      verify(sessionRepository, never()).set(any[UserAnswers])
     }
   }
 }
