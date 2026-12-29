@@ -37,6 +37,7 @@ class NetTakingsStandardRateController @Inject() (
   validate: ValidateAction,
   getData: DataRetrievalAction,
   journeyComplete: JourneyCompleteAction,
+  journeyTabCheck: JourneyTabCheckAction,
   reachable: ReachablePageFilter,
   formProvider: NetTakingsStandardRateFormProvider,
   val controllerComponents: MessagesControllerComponents,
@@ -62,7 +63,7 @@ class NetTakingsStandardRateController @Inject() (
     }
 
   def onSubmit(mode: Mode): Action[AnyContent] =
-    (authorise andThen validate andThen getData andThen journeyComplete andThen reachable(NetTakingsStandardRatePage,
+    (authorise andThen validate andThen getData andThen journeyTabCheck andThen reachable(NetTakingsStandardRatePage,
                                                                                           mode,
                                                                                           routes.NetTakingsStandardRateController.onPageLoad
                                                                                          )).async { implicit request =>

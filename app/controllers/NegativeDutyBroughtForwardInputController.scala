@@ -36,6 +36,7 @@ class NegativeDutyBroughtForwardInputController @Inject() (
   authorise: AuthorisedAction,
   getData: DataRetrievalAction,
   journeyComplete: JourneyCompleteAction,
+  journeyTabCheck: JourneyTabCheckAction,
   reachable: ReachablePageFilter,
   formProvider: NegativeDutyBroughtForwardInputFormProvider,
   val controllerComponents: MessagesControllerComponents,
@@ -64,7 +65,7 @@ class NegativeDutyBroughtForwardInputController @Inject() (
     }
 
   def onSubmit(mode: Mode): Action[AnyContent] =
-    (authorise andThen getData andThen journeyComplete andThen reachable(NegativeDutyBroughtForwardInputPage,
+    (authorise andThen getData andThen journeyTabCheck andThen reachable(NegativeDutyBroughtForwardInputPage,
                                                                          mode,
                                                                          routes.NegativeDutyBroughtForwardInputController.onPageLoad
                                                                         )).async { implicit request =>

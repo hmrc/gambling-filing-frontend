@@ -34,7 +34,7 @@
 @(regNumber: String, model: OpenReturnPeriods)(implicit request: Request[_], messages: Messages)
 
 @periodLink(consecNo: Int, label: String) = {
-    <a href="@routes.SelectReturnController.selectOpenPeriod(consecNo)" class="govuk-link">@label</a>
+    <a href="@routes.SelectReturnController.selectOpenPeriod(regNumber, consecNo)" class="govuk-link">@label</a>
 }
 
 @dateRange(mgdPeriod: String) = @{

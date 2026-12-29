@@ -218,7 +218,7 @@ class GamblingConnectorSpec extends AnyWordSpec with Matchers with ScalaFutures 
   "getSubmittedReturn" should {
 
     val regNumber = "XWM00003102200"
-    val consecNo  = 12345
+    val consecNo = 12345
 
     def submittedReturnResponseJson(consecNo: Int = consecNo) =
       s"""
@@ -273,7 +273,7 @@ class GamblingConnectorSpec extends AnyWordSpec with Matchers with ScalaFutures 
 
     "must forward the correct registration number and consecNo in the URL" in {
       val otherRegNumber = "XWM00003102999"
-      val otherConsecNo  = 99999
+      val otherConsecNo = 99999
 
       stubFor(
         get(urlEqualTo(s"/gambling/submitted-return-details/$otherRegNumber/$otherConsecNo"))

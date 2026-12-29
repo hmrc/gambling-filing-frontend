@@ -36,6 +36,7 @@ class UnderDeclaredDutyReasonableCareController @Inject() (
   authorise: AuthorisedAction,
   getData: DataRetrievalAction,
   journeyComplete: JourneyCompleteAction,
+  journeyTabCheck: JourneyTabCheckAction,
   reachable: ReachablePageFilter,
   formProvider: UnderDeclaredDutyReasonableCareFormProvider,
   val controllerComponents: MessagesControllerComponents,
@@ -66,7 +67,7 @@ class UnderDeclaredDutyReasonableCareController @Inject() (
     }
 
   def onSubmit(mode: Mode): Action[AnyContent] =
-    (authorise andThen getData andThen journeyComplete andThen reachable(UnderDeclaredDutyReasonableCarePage,
+    (authorise andThen getData andThen journeyTabCheck andThen reachable(UnderDeclaredDutyReasonableCarePage,
                                                                          mode,
                                                                          routes.UnderDeclaredDutyReasonableCareController.onPageLoad
                                                                         )).async { implicit request =>

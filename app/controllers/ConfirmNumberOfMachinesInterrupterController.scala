@@ -32,6 +32,7 @@ class ConfirmNumberOfMachinesInterrupterController @Inject() (
   validate: ValidateAction,
   getData: DataRetrievalAction,
   journeyComplete: JourneyCompleteAction,
+  journeyTabCheck: JourneyTabCheckAction,
   requireData: DataRequiredAction,
   sessionRepository: SessionRepository,
   val controllerComponents: MessagesControllerComponents,
@@ -45,7 +46,7 @@ class ConfirmNumberOfMachinesInterrupterController @Inject() (
     }
 
   def onSubmit(): Action[AnyContent] =
-    (authorise andThen validate andThen getData andThen journeyComplete andThen requireData).async { implicit request =>
+    (authorise andThen validate andThen getData andThen journeyTabCheck andThen requireData).async { implicit request =>
       Future
         .fromTry(request.userAnswers.set(ConfirmNumberOfMachinesInterrupterPage, true))
         .flatMap(sessionRepository.set)

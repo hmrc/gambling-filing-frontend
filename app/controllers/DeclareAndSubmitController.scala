@@ -41,6 +41,7 @@ class DeclareAndSubmitController @Inject() (
   validate: ValidateAction,
   getData: DataRetrievalAction,
   journeyComplete: JourneyCompleteAction,
+  journeyTabCheck: JourneyTabCheckAction,
   sessionRepository: SessionRepository,
   gamblingService: GamblingService,
   val controllerComponents: MessagesControllerComponents,
@@ -77,7 +78,7 @@ class DeclareAndSubmitController @Inject() (
       }
     }
 
-  def onSubmit(): Action[AnyContent] = (authorise andThen validate andThen getData andThen journeyComplete).async { implicit request =>
+  def onSubmit(): Action[AnyContent] = (authorise andThen validate andThen getData andThen journeyTabCheck).async { implicit request =>
     implicit val hc: HeaderCarrier = HeaderCarrierConverter.fromRequestAndSession(request, request.session)
     val userAnswers = request.userAnswers.getOrElse(UserAnswers(request.regNum))
     val language = if (messagesApi.preferred(request).lang.code == "cy") "CYM" else "ENG"

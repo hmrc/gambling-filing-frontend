@@ -36,7 +36,7 @@ import scala.concurrent.Future
 
 class SelectReturnControllerSpec extends SpecBase with MockitoSugar {
 
-  private val regNumber = "XWM00003102200"
+  private val regNumber = "XGM00003122200"
 
   lazy val OpenReturnsRoute: String = routes.SelectReturnController.onPageLoad().url
 
@@ -143,7 +143,7 @@ class SelectReturnControllerSpec extends SpecBase with MockitoSugar {
           .build()
 
       running(application) {
-        val request = FakeRequest(GET, routes.SelectReturnController.selectOpenPeriod(12345).url)
+        val request = FakeRequest(GET, routes.SelectReturnController.selectOpenPeriod(regNumber, 12345).url)
           .withSession("regNum" -> regNumber)
 
         val result = route(application, request).value
@@ -168,7 +168,7 @@ class SelectReturnControllerSpec extends SpecBase with MockitoSugar {
           .build()
 
       running(application) {
-        val request = FakeRequest(GET, routes.SelectReturnController.selectOpenPeriod(99999).url)
+        val request = FakeRequest(GET, routes.SelectReturnController.selectOpenPeriod(regNumber, 99999).url)
           .withSession("regNum" -> regNumber)
 
         val result = route(application, request).value
@@ -195,7 +195,7 @@ class SelectReturnControllerSpec extends SpecBase with MockitoSugar {
           .build()
 
       running(application) {
-        val request = FakeRequest(GET, routes.SelectReturnController.selectOpenPeriod(12345).url)
+        val request = FakeRequest(GET, routes.SelectReturnController.selectOpenPeriod(regNumber, 12345).url)
           .withSession("regNum" -> regNumber)
 
         val result = route(application, request).value
@@ -206,6 +206,28 @@ class SelectReturnControllerSpec extends SpecBase with MockitoSugar {
         verify(mockSessionRepository, never()).set(any[UserAnswers])
         verify(mockService, never())
           .getOpenReturnPeriods(any[String], any[String], any[Int], any[String])(any[HeaderCarrier])
+      }
+    }
+
+    "must redirect to access denied without updating session when the client was changed in another tab" in {
+
+      val mockSessionRepository = mock[SessionRepository]
+
+      val application =
+        applicationBuilder(userAnswers = Some(userAnswersWithCachedPeriods))
+          .overrides(bind[SessionRepository].toInstance(mockSessionRepository))
+          .build()
+
+      running(application) {
+        val request = FakeRequest(GET, routes.SelectReturnController.selectOpenPeriod("XWM00003102200", 12345).url)
+          .withSession("regNum" -> regNumber)
+
+        val result = route(application, request).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual routes.AccessDeniedController.onPageLoad().url
+
+        verify(mockSessionRepository, never()).set(any[UserAnswers])
       }
     }
   }

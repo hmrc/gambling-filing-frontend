@@ -38,6 +38,7 @@ class MachinesAvailableController @Inject() (
   validate: ValidateAction,
   getData: DataRetrievalAction,
   journeyComplete: JourneyCompleteAction,
+  journeyTabCheck: JourneyTabCheckAction,
   reachable: ReachablePageFilter,
   formProvider: MachinesAvailableFormProvider,
   val controllerComponents: MessagesControllerComponents,
@@ -63,7 +64,7 @@ class MachinesAvailableController @Inject() (
     }
 
   def onSubmit(mode: Mode): Action[AnyContent] =
-    (authorise andThen validate andThen getData andThen journeyComplete andThen reachable(MachinesAvailablePage,
+    (authorise andThen validate andThen getData andThen journeyTabCheck andThen reachable(MachinesAvailablePage,
                                                                                           mode,
                                                                                           routes.MachinesAvailableController.onPageLoad
                                                                                          )).async { implicit request =>

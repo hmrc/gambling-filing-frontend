@@ -39,6 +39,7 @@ class TotalUnderDeclaredDutyController @Inject() (
   authorise: AuthorisedAction,
   getData: DataRetrievalAction,
   journeyComplete: JourneyCompleteAction,
+  journeyTabCheck: JourneyTabCheckAction,
   reachable: ReachablePageFilter,
   formProvider: TotalUnderDeclaredDutyFormProvider,
   appConfig: FrontendAppConfig,
@@ -71,7 +72,7 @@ class TotalUnderDeclaredDutyController @Inject() (
     }
 
   def onSubmit(mode: Mode): Action[AnyContent] =
-    (authorise andThen getData andThen journeyComplete andThen reachable(TotalUnderDeclaredDutyPage,
+    (authorise andThen getData andThen journeyTabCheck andThen reachable(TotalUnderDeclaredDutyPage,
                                                                          mode,
                                                                          routes.TotalUnderDeclaredDutyController.onPageLoad
                                                                         )).async { implicit request =>

@@ -63,7 +63,7 @@ class UnderDeclaredDutyLimitsControllerSpec extends SpecBase with MockitoSugar {
         val view = application.injector.instanceOf[UnderDeclaredDutyLimitsView]
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(form, NormalMode, selectedReturn)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(form, NormalMode, selectedReturn)(withData(request), messages(application)).toString
       }
     }
 
@@ -84,7 +84,7 @@ class UnderDeclaredDutyLimitsControllerSpec extends SpecBase with MockitoSugar {
         val view = application.injector.instanceOf[UnderDeclaredDutyLimitsView]
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(form.fill(validAnswer), NormalMode, selectedReturn)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(form.fill(validAnswer), NormalMode, selectedReturn)(withData(request), messages(application)).toString
       }
     }
 
@@ -129,7 +129,7 @@ class UnderDeclaredDutyLimitsControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result) mustEqual BAD_REQUEST
-        contentAsString(result) mustEqual view(boundForm, NormalMode, selectedReturn)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(boundForm, NormalMode, selectedReturn)(withData(request), messages(application)).toString
       }
     }
 
@@ -144,7 +144,7 @@ class UnderDeclaredDutyLimitsControllerSpec extends SpecBase with MockitoSugar {
         val view = application.injector.instanceOf[UnderDeclaredDutyLimitsView]
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(form, NormalMode, selectedReturn)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(form, NormalMode, selectedReturn)(withData(request), messages(application)).toString
       }
     }
 

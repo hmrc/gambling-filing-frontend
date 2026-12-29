@@ -36,6 +36,7 @@ class MgdHigherRateController @Inject() (
   authorise: AuthorisedAction,
   getData: DataRetrievalAction,
   journeyComplete: JourneyCompleteAction,
+  journeyTabCheck: JourneyTabCheckAction,
   reachable: ReachablePageFilter,
   formProvider: MgdHigherRateFormProvider,
   val controllerComponents: MessagesControllerComponents,
@@ -60,7 +61,7 @@ class MgdHigherRateController @Inject() (
     }
 
   def onSubmit(mode: Mode): Action[AnyContent] =
-    (authorise andThen getData andThen journeyComplete andThen reachable(MgdHigherRatePage, mode, routes.MgdHigherRateController.onPageLoad)).async {
+    (authorise andThen getData andThen journeyTabCheck andThen reachable(MgdHigherRatePage, mode, routes.MgdHigherRateController.onPageLoad)).async {
       implicit request =>
         request.userAnswers match {
           case None => Future.successful(Redirect(controllers.routes.JourneyRecoveryController.onPageLoad()))

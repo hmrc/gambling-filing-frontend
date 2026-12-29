@@ -36,6 +36,7 @@ class NegativeDutyController @Inject() (
   authorise: AuthorisedAction,
   getData: DataRetrievalAction,
   journeyComplete: JourneyCompleteAction,
+  journeyTabCheck: JourneyTabCheckAction,
   reachable: ReachablePageFilter,
   formProvider: NegativeDutyFormProvider,
   val controllerComponents: MessagesControllerComponents,
@@ -62,7 +63,7 @@ class NegativeDutyController @Inject() (
     }
 
   def onSubmit(mode: Mode): Action[AnyContent] =
-    (authorise andThen getData andThen journeyComplete andThen reachable(NegativeDutyPage, mode, routes.NegativeDutyController.onPageLoad)).async {
+    (authorise andThen getData andThen journeyTabCheck andThen reachable(NegativeDutyPage, mode, routes.NegativeDutyController.onPageLoad)).async {
       implicit request =>
         request.userAnswers.flatMap(_.get(SelectReturnPage)) match {
           case None =>

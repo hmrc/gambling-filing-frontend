@@ -36,6 +36,7 @@ class UnderDeclaredDutyLimitsController @Inject() (
   authorise: AuthorisedAction,
   getData: DataRetrievalAction,
   journeyComplete: JourneyCompleteAction,
+  journeyTabCheck: JourneyTabCheckAction,
   reachable: ReachablePageFilter,
   formProvider: UnderDeclaredDutyLimitsFormProvider,
   val controllerComponents: MessagesControllerComponents,
@@ -62,7 +63,7 @@ class UnderDeclaredDutyLimitsController @Inject() (
     }
 
   def onSubmit(mode: Mode): Action[AnyContent] =
-    (authorise andThen getData andThen journeyComplete andThen reachable(UnderDeclaredDutyLimitsPage,
+    (authorise andThen getData andThen journeyTabCheck andThen reachable(UnderDeclaredDutyLimitsPage,
                                                                          mode,
                                                                          routes.UnderDeclaredDutyLimitsController.onPageLoad
                                                                         )).async { implicit request =>

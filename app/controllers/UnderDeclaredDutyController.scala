@@ -36,6 +36,7 @@ class UnderDeclaredDutyController @Inject() (
   authorise: AuthorisedAction,
   getData: DataRetrievalAction,
   journeyComplete: JourneyCompleteAction,
+  journeyTabCheck: JourneyTabCheckAction,
   reachable: ReachablePageFilter,
   formProvider: UnderDeclaredDutyFormProvider,
   val controllerComponents: MessagesControllerComponents,
@@ -60,7 +61,7 @@ class UnderDeclaredDutyController @Inject() (
       }
 
   def onSubmit(mode: Mode): Action[AnyContent] =
-    (authorise andThen getData andThen journeyComplete andThen reachable(UnderDeclaredDutyPage, mode, routes.UnderDeclaredDutyController.onPageLoad))
+    (authorise andThen getData andThen journeyTabCheck andThen reachable(UnderDeclaredDutyPage, mode, routes.UnderDeclaredDutyController.onPageLoad))
       .async { implicit request =>
         request.userAnswers.flatMap(_.get(SelectReturnPage)) match {
           case None =>

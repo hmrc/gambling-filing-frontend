@@ -37,6 +37,7 @@ class MgdStandardRateController @Inject() (
   validate: ValidateAction,
   getData: DataRetrievalAction,
   journeyComplete: JourneyCompleteAction,
+  journeyTabCheck: JourneyTabCheckAction,
   reachable: ReachablePageFilter,
   formProvider: MgdStandardRateFormProvider,
   val controllerComponents: MessagesControllerComponents,
@@ -63,7 +64,7 @@ class MgdStandardRateController @Inject() (
     }
 
   def onSubmit(mode: Mode): Action[AnyContent] =
-    (authorise andThen getData andThen journeyComplete andThen reachable(MgdStandardRatePage, mode, routes.MgdStandardRateController.onPageLoad))
+    (authorise andThen getData andThen journeyTabCheck andThen reachable(MgdStandardRatePage, mode, routes.MgdStandardRateController.onPageLoad))
       .async { implicit request =>
         request.userAnswers match {
           case None => Future.successful(Redirect(controllers.routes.JourneyRecoveryController.onPageLoad()))

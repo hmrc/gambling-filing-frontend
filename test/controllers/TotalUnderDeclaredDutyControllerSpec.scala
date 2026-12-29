@@ -96,7 +96,7 @@ class TotalUnderDeclaredDutyControllerSpec extends SpecBase with MockitoSugar {
         status(result) mustEqual OK
 
         contentAsString(result) mustEqual
-          view(form, NormalMode, selectedReturn)(request, messages(application)).toString
+          view(form, NormalMode, selectedReturn)(withData(request), messages(application)).toString
       }
     }
 
@@ -115,7 +115,7 @@ class TotalUnderDeclaredDutyControllerSpec extends SpecBase with MockitoSugar {
         status(result) mustEqual OK
 
         contentAsString(result) mustEqual
-          view(form.fill(validAnswer), NormalMode, selectedReturn)(request, messages(application)).toString
+          view(form.fill(validAnswer), NormalMode, selectedReturn)(withData(request), messages(application)).toString
       }
     }
 
@@ -200,7 +200,7 @@ class TotalUnderDeclaredDutyControllerSpec extends SpecBase with MockitoSugar {
             NormalMode,
             selectedReturn
           )(
-            request,
+            withData(request),
             messages(application)
           ).toString
       }
@@ -225,7 +225,7 @@ class TotalUnderDeclaredDutyControllerSpec extends SpecBase with MockitoSugar {
             NormalMode,
             selectedReturn
           )(
-            request,
+            withData(request),
             messages(application)
           ).toString
       }
@@ -251,7 +251,7 @@ class TotalUnderDeclaredDutyControllerSpec extends SpecBase with MockitoSugar {
             NormalMode,
             selectedReturn
           )(
-            request,
+            withData(request),
             messages(application)
           ).toString
       }
@@ -322,7 +322,7 @@ class TotalUnderDeclaredDutyControllerSpec extends SpecBase with MockitoSugar {
             NormalMode,
             selectedReturn
           )(
-            request,
+            withData(request),
             messages(application)
           ).toString
       }
@@ -390,7 +390,7 @@ class TotalUnderDeclaredDutyControllerSpec extends SpecBase with MockitoSugar {
             NormalMode,
             selectedReturn
           )(
-            request,
+            withData(request),
             messages(application)
           ).toString
       }
