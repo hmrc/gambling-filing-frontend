@@ -61,7 +61,7 @@ object TabCheckAction {
 
 /** TabCheckAction and then JourneyCompleteAction, used in onSubmit instead of journeyComplete */
 class JourneyTabCheckAction @Inject() (tabCheck: TabCheckAction, journeyComplete: JourneyCompleteAction)(implicit
-                                                                                                         val executionContext: ExecutionContext
+  val executionContext: ExecutionContext
 ) extends ActionFunction[OptionalDataRequest, OptionalDataRequest] {
 
   override def invokeBlock[A](request: OptionalDataRequest[A], block: OptionalDataRequest[A] => Future[Result]): Future[Result] =
