@@ -105,7 +105,7 @@ class CheckYourAnswersControllerSpec extends SpecBase with SummaryListFluency wi
           underDeclaredDuty,
           dutyBroughtForward,
           backLink
-        )(dataRequest(request, userAnswersWithSelectedReturn), msgs).toString
+        )(withData(request), msgs).toString
       }
     }
 

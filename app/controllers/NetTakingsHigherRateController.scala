@@ -36,8 +36,8 @@ class NetTakingsHigherRateController @Inject() (
   authorise: AuthorisedAction,
   validate: ValidateAction,
   getData: DataRetrievalAction,
-  tabCheck: TabCheckAction,
   journeyComplete: JourneyCompleteAction,
+  journeyTabCheck: JourneyTabCheckAction,
   reachable: ReachablePageFilter,
   formProvider: NetTakingsHigherRateFormProvider,
   val controllerComponents: MessagesControllerComponents,
@@ -63,11 +63,10 @@ class NetTakingsHigherRateController @Inject() (
     }
 
   def onSubmit(mode: Mode): Action[AnyContent] =
-    (authorise andThen validate andThen getData andThen tabCheck andThen journeyComplete andThen reachable(
-      NetTakingsHigherRatePage,
-      mode,
-      routes.NetTakingsHigherRateController.onPageLoad
-    )).async { implicit request =>
+    (authorise andThen validate andThen getData andThen journeyTabCheck andThen reachable(NetTakingsHigherRatePage,
+                                                                                          mode,
+                                                                                          routes.NetTakingsHigherRateController.onPageLoad
+                                                                                         )).async { implicit request =>
       request.userAnswers.flatMap(_.get(SelectReturnPage)) match {
         case None =>
           logger.info(s"[onSubmit] no selectedReturn found for regNum=${request.regNum}")

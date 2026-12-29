@@ -20,7 +20,7 @@ import controllers.routes
 import models.requests.OptionalDataRequest
 import play.api.Logging
 import play.api.mvc.Results.Redirect
-import play.api.mvc.{ActionFilter, AnyContent, Result}
+import play.api.mvc.{ActionFilter, ActionFunction, AnyContent, Result}
 
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
@@ -57,4 +57,13 @@ trait TabCheckAction extends ActionFilter[OptionalDataRequest]
 object TabCheckAction {
   val regNumField = "tabRegNum"
   val consecNoField = "tabConsecNo"
+}
+
+/** TabCheckAction and then JourneyCompleteAction, used in onSubmit instead of journeyComplete */
+class JourneyTabCheckAction @Inject() (tabCheck: TabCheckAction, journeyComplete: JourneyCompleteAction)(implicit
+                                                                                                         val executionContext: ExecutionContext
+) extends ActionFunction[OptionalDataRequest, OptionalDataRequest] {
+
+  override def invokeBlock[A](request: OptionalDataRequest[A], block: OptionalDataRequest[A] => Future[Result]): Future[Result] =
+    tabCheck.andThen(journeyComplete).invokeBlock(request, block)
 }

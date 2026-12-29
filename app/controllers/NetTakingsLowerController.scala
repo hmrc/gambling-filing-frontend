@@ -37,8 +37,8 @@ class NetTakingsLowerController @Inject() (
   authorise: AuthorisedAction,
   validate: ValidateAction,
   getData: DataRetrievalAction,
-  tabCheck: TabCheckAction,
   journeyComplete: JourneyCompleteAction,
+  journeyTabCheck: JourneyTabCheckAction,
   reachable: ReachablePageFilter,
   formProvider: NetTakingsLowerFormProvider,
   val controllerComponents: MessagesControllerComponents,
@@ -63,10 +63,10 @@ class NetTakingsLowerController @Inject() (
     }
 
   def onSubmit(mode: Mode): Action[AnyContent] =
-    (authorise andThen validate andThen getData andThen tabCheck andThen journeyComplete andThen reachable(NetTakingsLowerPage,
-                                                                                                           mode,
-                                                                                                           routes.NetTakingsLowerController.onPageLoad
-                                                                                                          )).async { implicit request =>
+    (authorise andThen validate andThen getData andThen journeyTabCheck andThen reachable(NetTakingsLowerPage,
+                                                                                          mode,
+                                                                                          routes.NetTakingsLowerController.onPageLoad
+                                                                                         )).async { implicit request =>
       request.userAnswers
         .flatMap(_.get(SelectReturnPage))
         .fold(Future.successful(Redirect(controllers.routes.SelectReturnController.onPageLoad()))) { selectedReturn =>

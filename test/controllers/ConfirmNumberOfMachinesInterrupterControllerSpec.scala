@@ -50,7 +50,7 @@ class ConfirmNumberOfMachinesInterrupterControllerSpec extends SpecBase with Moc
         val view = application.injector.instanceOf[ConfirmNumberOfMachinesInterrupterView]
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view()(dataRequest(request, userAnswers), messages(application)).toString
+        contentAsString(result) mustEqual view()(withData(request, userAnswers), messages(application)).toString
       }
     }
 

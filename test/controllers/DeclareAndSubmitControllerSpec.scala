@@ -119,9 +119,7 @@ class DeclareAndSubmitControllerSpec extends SpecBase with MockitoSugar {
         status(result) mustEqual OK
 
         contentAsString(result) mustEqual
-          view(backUrl, selectedReturn, validResponseDeclaredSubmission)(dataRequest(request, completeUserAnswersWithData),
-                                                                         messages(application)
-                                                                        ).toString
+          view(backUrl, selectedReturn, validResponseDeclaredSubmission)(withData(request), messages(application)).toString
       }
     }
 

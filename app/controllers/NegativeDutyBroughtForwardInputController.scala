@@ -35,8 +35,8 @@ class NegativeDutyBroughtForwardInputController @Inject() (
   navigator: Navigator,
   authorise: AuthorisedAction,
   getData: DataRetrievalAction,
-  tabCheck: TabCheckAction,
   journeyComplete: JourneyCompleteAction,
+  journeyTabCheck: JourneyTabCheckAction,
   reachable: ReachablePageFilter,
   formProvider: NegativeDutyBroughtForwardInputFormProvider,
   val controllerComponents: MessagesControllerComponents,
@@ -65,10 +65,10 @@ class NegativeDutyBroughtForwardInputController @Inject() (
     }
 
   def onSubmit(mode: Mode): Action[AnyContent] =
-    (authorise andThen getData andThen tabCheck andThen journeyComplete andThen reachable(NegativeDutyBroughtForwardInputPage,
-                                                                                          mode,
-                                                                                          routes.NegativeDutyBroughtForwardInputController.onPageLoad
-                                                                                         )).async { implicit request =>
+    (authorise andThen getData andThen journeyTabCheck andThen reachable(NegativeDutyBroughtForwardInputPage,
+                                                                         mode,
+                                                                         routes.NegativeDutyBroughtForwardInputController.onPageLoad
+                                                                        )).async { implicit request =>
       request.userAnswers.flatMap(_.get(SelectReturnPage)) match {
         case None =>
           logger.info(s"[onSubmit] no selectedReturn found for regNum=${request.regNum}")

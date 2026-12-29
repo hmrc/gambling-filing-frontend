@@ -20,7 +20,7 @@ import com.typesafe.config.ConfigFactory
 import config.FrontendAppConfig
 import controllers.actions.*
 import models.requests.OptionalDataRequest
-import models.{Regime, UserAnswers}
+import models.{Regime, SelectedReturn, UserAnswers}
 import org.apache.pekko.actor.ActorSystem
 import org.apache.pekko.stream.Materializer
 import org.scalamock.scalatest.MockFactory
@@ -28,12 +28,15 @@ import org.scalatest.concurrent.{IntegrationPatience, ScalaFutures}
 import org.scalatest.freespec.AnyFreeSpec
 import org.scalatest.matchers.must.Matchers
 import org.scalatest.{OptionValues, TryValues}
+import pages.SelectReturnPage
 import play.api.i18n.{Messages, MessagesApi}
 import play.api.inject.bind
 import play.api.inject.guice.GuiceApplicationBuilder
 import play.api.mvc.Request
 import play.api.test.FakeRequest
 import play.api.{Application, Configuration}
+
+import java.time.LocalDate
 
 trait SpecBase extends AnyFreeSpec with Matchers with TryValues with OptionValues with ScalaFutures with IntegrationPatience with MockFactory {
 
@@ -46,8 +49,11 @@ trait SpecBase extends AnyFreeSpec with Matchers with TryValues with OptionValue
 
   def messages(app: Application): Messages = app.injector.instanceOf[MessagesApi].preferred(FakeRequest())
 
+  private def answersWithReturn: UserAnswers =
+    emptyUserAnswers.set(SelectReturnPage, SelectedReturn(1, LocalDate.of(2025, 1, 1), LocalDate.of(2025, 3, 31))).success.value
+
   /** Request as the controllers pass it to the views, regNum is the same as in {@see FakeAuthorisedAction} */
-  def dataRequest[A](request: Request[A], userAnswers: UserAnswers): OptionalDataRequest[A] =
+  def withData[A](request: Request[A], userAnswers: UserAnswers = answersWithReturn): OptionalDataRequest[A] =
     OptionalDataRequest(request, "XGM00003122200", Regime.MGD, Some(userAnswers))
 
   protected def applicationBuilder(userAnswers: Option[UserAnswers] = None, regime: Regime = Regime.MGD): GuiceApplicationBuilder =

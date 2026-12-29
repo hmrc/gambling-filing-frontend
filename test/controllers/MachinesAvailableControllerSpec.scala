@@ -67,9 +67,7 @@ class MachinesAvailableControllerSpec extends SpecBase with MockitoSugar {
         val view = application.injector.instanceOf[MachinesAvailableView]
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(form, NormalMode, backUrl, selectedReturn)(dataRequest(request, userAnswersWithSelectedReturn),
-                                                                                          messages(application)
-                                                                                         ).toString
+        contentAsString(result) mustEqual view(form, NormalMode, backUrl, selectedReturn)(withData(request), messages(application)).toString
       }
     }
 
@@ -87,11 +85,8 @@ class MachinesAvailableControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(form.fill(validAnswer), NormalMode, backUrl, selectedReturn)(dataRequest(request,
-                                                                                                                        userAnswersWithSelectedReturn
-                                                                                                                       ),
-                                                                                                            messages(application)
-                                                                                                           ).toString
+        val data = withData(request)
+        contentAsString(result) mustEqual view(form.fill(validAnswer), NormalMode, backUrl, selectedReturn)(data, messages(application)).toString
       }
     }
 
@@ -137,9 +132,7 @@ class MachinesAvailableControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result) mustEqual BAD_REQUEST
-        contentAsString(result) mustEqual view(boundForm, NormalMode, backUrl, selectedReturn)(dataRequest(request, userAnswersWithSelectedReturn),
-                                                                                               messages(application)
-                                                                                              ).toString
+        contentAsString(result) mustEqual view(boundForm, NormalMode, backUrl, selectedReturn)(withData(request), messages(application)).toString
       }
     }
 
@@ -159,9 +152,7 @@ class MachinesAvailableControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result) mustEqual BAD_REQUEST
-        contentAsString(result) mustEqual view(boundForm, NormalMode, backUrl, selectedReturn)(dataRequest(request, userAnswersWithSelectedReturn),
-                                                                                               messages(application)
-                                                                                              ).toString
+        contentAsString(result) mustEqual view(boundForm, NormalMode, backUrl, selectedReturn)(withData(request), messages(application)).toString
       }
     }
 

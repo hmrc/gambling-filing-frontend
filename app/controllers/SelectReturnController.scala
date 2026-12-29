@@ -19,9 +19,10 @@ package controllers
 import controllers.SelectReturnController.SortBy
 import controllers.actions.{AuthenticatedAction, AuthorisedAction, DataRetrievalAction, GRNValidator, ValidateAction}
 import models.{NormalMode, Regime, SelectedReturn, UserAnswers}
+import models.requests.OptionalDataRequest
 import pages.OpenReturnPeriodsPage
 import play.api.mvc.Results.Redirect
-import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
+import play.api.mvc.{Action, ActionFilter, AnyContent, MessagesControllerComponents, Result}
 import repositories.SessionRepository
 import services.GamblingService
 import utils.DateTimeFormats
@@ -79,23 +80,31 @@ class SelectReturnController @Inject() (
     }
 
   def selectOpenPeriod(mgdRegNumber: String, consecNo: Int): Action[AnyContent] =
-    (authorise andThen validate andThen getData).async { implicit request =>
-      if (mgdRegNumber != request.regNum) {
-        logger.warn("Client or return was changed in another tab, redirecting to access denied")
-        Future.successful(Redirect(routes.AccessDeniedController.onPageLoad()))
-      } else {
-        request.userAnswers
-          .flatMap(_.get(OpenReturnPeriodsPage))
-          .flatMap(_.openPeriods.find(_.consecNo == consecNo))
-          .flatMap(openPeriod => DateTimeFormats.parseMgdPeriod(openPeriod.period))
-          .fold(Future.successful(Redirect(routes.SelectReturnController.onPageLoad()))) { (periodStart, periodEnd) =>
-            val userAnswers = request.userAnswers.getOrElse(UserAnswers(request.regNum))
-            Future
-              .fromTry(userAnswers.selectPeriod(SelectedReturn(consecNo, periodStart, periodEnd)))
-              .flatMap(sessionRepository.set)
-              .map(_ => Redirect(routes.IntroductionController.onPageLoad()))
-          }
-      }
+    (authorise andThen validate andThen getData andThen sameClient(mgdRegNumber)).async { implicit request =>
+      request.userAnswers
+        .flatMap(_.get(OpenReturnPeriodsPage))
+        .flatMap(_.openPeriods.find(_.consecNo == consecNo))
+        .flatMap(openPeriod => DateTimeFormats.parseMgdPeriod(openPeriod.period))
+        .fold(Future.successful(Redirect(routes.SelectReturnController.onPageLoad()))) { (periodStart, periodEnd) =>
+          val userAnswers = request.userAnswers.getOrElse(UserAnswers(request.regNum))
+          Future
+            .fromTry(userAnswers.selectPeriod(SelectedReturn(consecNo, periodStart, periodEnd)))
+            .flatMap(sessionRepository.set)
+            .map(_ => Redirect(routes.IntroductionController.onPageLoad()))
+        }
+    }
+
+  private def sameClient(mgdRegNumber: String): ActionFilter[OptionalDataRequest] =
+    new ActionFilter[OptionalDataRequest] {
+      override protected def executionContext: ExecutionContext = ec
+
+      override protected def filter[A](request: OptionalDataRequest[A]): Future[Option[Result]] =
+        if (mgdRegNumber != request.regNum) {
+          logger.warn("Client or return was changed in another tab, redirecting to access denied")
+          Future.successful(Some(Redirect(routes.AccessDeniedController.onPageLoad())))
+        } else {
+          Future.successful(None)
+        }
     }
 }
 

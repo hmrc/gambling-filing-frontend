@@ -51,7 +51,7 @@ class IntroductionControllerSpec extends SpecBase {
 
         status(result) mustEqual OK
         contentAsString(result) mustEqual view(selectedReturn, appConfig.machineGamesDutyGuidanceUrl, backUrl)(
-          dataRequest(request, userAnswersWithSelectedReturn),
+          withData(request),
           messages(application)
         ).toString
       }
