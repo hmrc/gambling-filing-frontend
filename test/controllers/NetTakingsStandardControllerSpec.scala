@@ -63,7 +63,9 @@ class NetTakingsStandardControllerSpec extends SpecBase with MockitoSugar {
         val view = application.injector.instanceOf[NetTakingsStandardView]
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(form, NormalMode, selectedReturn)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(form, NormalMode, selectedReturn)(dataRequest(request, userAnswersWithSelectedReturn),
+                                                                                 messages(application)
+                                                                                ).toString
       }
     }
 
@@ -81,7 +83,11 @@ class NetTakingsStandardControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(form.fill(validAnswer), NormalMode, selectedReturn)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(form.fill(validAnswer), NormalMode, selectedReturn)(dataRequest(request,
+                                                                                                               userAnswersWithSelectedReturn
+                                                                                                              ),
+                                                                                                   messages(application)
+                                                                                                  ).toString
       }
     }
 
@@ -127,7 +133,9 @@ class NetTakingsStandardControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result) mustEqual BAD_REQUEST
-        contentAsString(result) mustEqual view(boundForm, NormalMode, selectedReturn)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(boundForm, NormalMode, selectedReturn)(dataRequest(request, userAnswersWithSelectedReturn),
+                                                                                      messages(application)
+                                                                                     ).toString
       }
     }
 
@@ -148,7 +156,9 @@ class NetTakingsStandardControllerSpec extends SpecBase with MockitoSugar {
 
         status(result) mustEqual BAD_REQUEST
         boundForm.errors.map(_.message) mustEqual Seq("netTakingsStandard.error.zero")
-        contentAsString(result) mustEqual view(boundForm, NormalMode, selectedReturn)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(boundForm, NormalMode, selectedReturn)(dataRequest(request, userAnswersWithSelectedReturn),
+                                                                                      messages(application)
+                                                                                     ).toString
       }
     }
 

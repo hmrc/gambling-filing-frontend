@@ -71,7 +71,7 @@ class SelectReturnViewSpec extends SpecBase {
       links.size() mustBe validResponseOpenReturns.openPeriods.size
 
       links.get(0).attr("href") mustEqual controllers.routes.SelectReturnController
-        .selectOpenPeriod(validResponseOpenReturns.openPeriods.head.consecNo)
+        .selectOpenPeriod(regNumber, validResponseOpenReturns.openPeriods.head.consecNo)
         .url
       links.get(0).text() mustEqual "1 Jul 2025 to 30 Sep 2025"
     }

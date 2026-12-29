@@ -40,6 +40,7 @@ class DeclareAndSubmitController @Inject() (
   authorise: AuthorisedAction,
   validate: ValidateAction,
   getData: DataRetrievalAction,
+  tabCheck: TabCheckAction,
   journeyComplete: JourneyCompleteAction,
   sessionRepository: SessionRepository,
   gamblingService: GamblingService,
@@ -77,34 +78,35 @@ class DeclareAndSubmitController @Inject() (
       }
     }
 
-  def onSubmit(): Action[AnyContent] = (authorise andThen validate andThen getData andThen journeyComplete).async { implicit request =>
-    implicit val hc: HeaderCarrier = HeaderCarrierConverter.fromRequestAndSession(request, request.session)
-    val userAnswers = request.userAnswers.getOrElse(UserAnswers(request.regNum))
-    val language = if (messagesApi.preferred(request).lang.code == "cy") "CYM" else "ENG"
+  def onSubmit(): Action[AnyContent] = (authorise andThen validate andThen getData andThen tabCheck andThen journeyComplete).async {
+    implicit request =>
+      implicit val hc: HeaderCarrier = HeaderCarrierConverter.fromRequestAndSession(request, request.session)
+      val userAnswers = request.userAnswers.getOrElse(UserAnswers(request.regNum))
+      val language = if (messagesApi.preferred(request).lang.code == "cy") "CYM" else "ENG"
 
-    hc.sessionId
-      .map(_.value)
-      .flatMap(SubmitReturnRequest.from(request.regNum, _, language, userAnswers))
-      .map(submitReturnRequest =>
-        gamblingService
-          .submitReturn(request.regNum, submitReturnRequest)
-          .flatMap { submissionResult =>
-            Future
-              .fromTry(
-                userAnswers.set(SubmissionResultPage, submissionResult)
-              )
-              .flatMap(sessionRepository.set)
-              .map(_ => Redirect(navigator.nextPage(DeclareAndSubmitPage, NormalMode, userAnswers)))
-          }
-          .recover { case ex =>
-            logger.error(s"Failed to submit mgd return for regNum=${request.regNum}", ex)
-            Redirect(controllers.routes.SystemErrorController.onPageLoad())
-          }
-      )
-      .getOrElse {
-        logger.info(s"Unable to build SubmitReturnRequest for regNum=${request.regNum}")
-        Future.successful(Redirect(controllers.routes.SelectReturnController.onPageLoad()))
-      }
+      hc.sessionId
+        .map(_.value)
+        .flatMap(SubmitReturnRequest.from(request.regNum, _, language, userAnswers))
+        .map(submitReturnRequest =>
+          gamblingService
+            .submitReturn(request.regNum, submitReturnRequest)
+            .flatMap { submissionResult =>
+              Future
+                .fromTry(
+                  userAnswers.set(SubmissionResultPage, submissionResult)
+                )
+                .flatMap(sessionRepository.set)
+                .map(_ => Redirect(navigator.nextPage(DeclareAndSubmitPage, NormalMode, userAnswers)))
+            }
+            .recover { case ex =>
+              logger.error(s"Failed to submit mgd return for regNum=${request.regNum}", ex)
+              Redirect(controllers.routes.SystemErrorController.onPageLoad())
+            }
+        )
+        .getOrElse {
+          logger.info(s"Unable to build SubmitReturnRequest for regNum=${request.regNum}")
+          Future.successful(Redirect(controllers.routes.SelectReturnController.onPageLoad()))
+        }
   }
 
   private def renderDeclareAndSubmit(

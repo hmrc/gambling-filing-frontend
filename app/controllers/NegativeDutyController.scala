@@ -35,6 +35,7 @@ class NegativeDutyController @Inject() (
   navigator: Navigator,
   authorise: AuthorisedAction,
   getData: DataRetrievalAction,
+  tabCheck: TabCheckAction,
   journeyComplete: JourneyCompleteAction,
   reachable: ReachablePageFilter,
   formProvider: NegativeDutyFormProvider,
@@ -62,31 +63,33 @@ class NegativeDutyController @Inject() (
     }
 
   def onSubmit(mode: Mode): Action[AnyContent] =
-    (authorise andThen getData andThen journeyComplete andThen reachable(NegativeDutyPage, mode, routes.NegativeDutyController.onPageLoad)).async {
-      implicit request =>
-        request.userAnswers.flatMap(_.get(SelectReturnPage)) match {
-          case None =>
-            logger.info(s"[onSubmit] no selectedReturn found for regNum=${request.regNum}")
-            Future.successful(Redirect(controllers.routes.SelectReturnController.onPageLoad()))
-          case Some(selectedReturn) =>
-            form
-              .bindFromRequest()
-              .fold(
-                formWithErrors =>
-                  Future.successful(
-                    BadRequest(
-                      view(formWithErrors, mode, selectedReturn)
-                    )
-                  ),
-                value => {
-                  val userAnswers = request.userAnswers.getOrElse(UserAnswers(request.regNum))
+    (authorise andThen getData andThen tabCheck andThen journeyComplete andThen reachable(NegativeDutyPage,
+                                                                                          mode,
+                                                                                          routes.NegativeDutyController.onPageLoad
+                                                                                         )).async { implicit request =>
+      request.userAnswers.flatMap(_.get(SelectReturnPage)) match {
+        case None =>
+          logger.info(s"[onSubmit] no selectedReturn found for regNum=${request.regNum}")
+          Future.successful(Redirect(controllers.routes.SelectReturnController.onPageLoad()))
+        case Some(selectedReturn) =>
+          form
+            .bindFromRequest()
+            .fold(
+              formWithErrors =>
+                Future.successful(
+                  BadRequest(
+                    view(formWithErrors, mode, selectedReturn)
+                  )
+                ),
+              value => {
+                val userAnswers = request.userAnswers.getOrElse(UserAnswers(request.regNum))
 
-                  for {
-                    updatedAnswers <- Future.fromTry(userAnswers.set(NegativeDutyPage, value))
-                    _              <- sessionRepository.set(updatedAnswers)
-                  } yield Redirect(navigator.nextPage(NegativeDutyPage, mode, updatedAnswers))
-                }
-              )
-        }
+                for {
+                  updatedAnswers <- Future.fromTry(userAnswers.set(NegativeDutyPage, value))
+                  _              <- sessionRepository.set(updatedAnswers)
+                } yield Redirect(navigator.nextPage(NegativeDutyPage, mode, updatedAnswers))
+              }
+            )
+      }
     }
 }

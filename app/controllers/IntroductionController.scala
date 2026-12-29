@@ -31,6 +31,7 @@ class IntroductionController @Inject() (
   authorise: AuthorisedAction,
   validate: ValidateAction,
   getData: DataRetrievalAction,
+  tabCheck: TabCheckAction,
   backNavigator: BackNavigator,
   appConfig: FrontendAppConfig,
   val controllerComponents: MessagesControllerComponents,
@@ -49,7 +50,7 @@ class IntroductionController @Inject() (
     }
   }
 
-  def onSubmit(mode: Mode): Action[AnyContent] = (authorise andThen validate andThen getData).async { implicit request =>
+  def onSubmit(mode: Mode): Action[AnyContent] = (authorise andThen validate andThen getData andThen tabCheck).async { implicit request =>
     request.userAnswers.flatMap(_.get(SelectReturnPage)) match {
       case None =>
         logger.info(s"[onSubmit] no selectedReturn found for regNum=${request.regNum}")

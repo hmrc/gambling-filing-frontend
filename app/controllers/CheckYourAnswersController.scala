@@ -38,6 +38,7 @@ class CheckYourAnswersController @Inject() (
   authorise: AuthorisedAction,
   validate: ValidateAction,
   getData: DataRetrievalAction,
+  tabCheck: TabCheckAction,
   journeyComplete: JourneyCompleteAction,
   requireData: DataRequiredAction,
   sessionRepository: SessionRepository,
@@ -87,7 +88,7 @@ class CheckYourAnswersController @Inject() (
     }
 
   def onSubmit(): Action[AnyContent] =
-    (authorise andThen validate andThen getData andThen journeyComplete andThen requireData).async { implicit request =>
+    (authorise andThen validate andThen getData andThen tabCheck andThen journeyComplete andThen requireData).async { implicit request =>
 
       val answers = request.userAnswers
 

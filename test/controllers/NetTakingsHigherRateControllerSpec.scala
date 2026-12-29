@@ -63,7 +63,9 @@ class NetTakingsHigherRateControllerSpec extends SpecBase with MockitoSugar {
         val view = application.injector.instanceOf[NetTakingsHigherRateView]
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(form, NormalMode, selectedReturn)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(form, NormalMode, selectedReturn)(dataRequest(request, userAnswersWithSelectedReturn),
+                                                                                 messages(application)
+                                                                                ).toString
       }
     }
 
@@ -84,7 +86,11 @@ class NetTakingsHigherRateControllerSpec extends SpecBase with MockitoSugar {
         val view = application.injector.instanceOf[NetTakingsHigherRateView]
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(form.fill(validAnswer), NormalMode, selectedReturn)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(form.fill(validAnswer), NormalMode, selectedReturn)(dataRequest(request,
+                                                                                                               userAnswersWithSelectedReturn
+                                                                                                              ),
+                                                                                                   messages(application)
+                                                                                                  ).toString
       }
     }
 
@@ -129,7 +135,9 @@ class NetTakingsHigherRateControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result) mustEqual BAD_REQUEST
-        contentAsString(result) mustEqual view(boundForm, NormalMode, selectedReturn)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(boundForm, NormalMode, selectedReturn)(dataRequest(request, userAnswersWithSelectedReturn),
+                                                                                      messages(application)
+                                                                                     ).toString
       }
     }
 
@@ -144,7 +152,9 @@ class NetTakingsHigherRateControllerSpec extends SpecBase with MockitoSugar {
         val view = application.injector.instanceOf[NetTakingsHigherRateView]
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(form, NormalMode, selectedReturn)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(form, NormalMode, selectedReturn)(dataRequest(request, userAnswersWithSelectedReturn),
+                                                                                 messages(application)
+                                                                                ).toString
       }
     }
 

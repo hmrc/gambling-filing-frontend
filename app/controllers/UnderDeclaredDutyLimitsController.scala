@@ -35,6 +35,7 @@ class UnderDeclaredDutyLimitsController @Inject() (
   navigator: Navigator,
   authorise: AuthorisedAction,
   getData: DataRetrievalAction,
+  tabCheck: TabCheckAction,
   journeyComplete: JourneyCompleteAction,
   reachable: ReachablePageFilter,
   formProvider: UnderDeclaredDutyLimitsFormProvider,
@@ -62,10 +63,10 @@ class UnderDeclaredDutyLimitsController @Inject() (
     }
 
   def onSubmit(mode: Mode): Action[AnyContent] =
-    (authorise andThen getData andThen journeyComplete andThen reachable(UnderDeclaredDutyLimitsPage,
-                                                                         mode,
-                                                                         routes.UnderDeclaredDutyLimitsController.onPageLoad
-                                                                        )).async { implicit request =>
+    (authorise andThen getData andThen tabCheck andThen journeyComplete andThen reachable(UnderDeclaredDutyLimitsPage,
+                                                                                          mode,
+                                                                                          routes.UnderDeclaredDutyLimitsController.onPageLoad
+                                                                                         )).async { implicit request =>
       request.userAnswers.flatMap(_.get(SelectReturnPage)) match {
         case None =>
           logger.info(s"[onSubmit] no selectedReturn found for regNum=${request.regNum}")

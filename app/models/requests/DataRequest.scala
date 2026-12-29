@@ -16,10 +16,26 @@
 
 package models.requests
 
-import models.{Regime, UserAnswers}
+import models.{Regime, SelectedReturn, UserAnswers}
+import pages.SelectReturnPage
 import play.api.mvc.{Request, WrappedRequest}
+
+/** Common part of OptionalDataRequest and DataRequest. FormWithCSRFAndTabCheck adds "regNum" and "consecNo" of the "selectedReturn" to the form as
+  * hidden fields then "TabCheckAction" checks them on submit.
+  */
+sealed trait ReturnRequest {
+  def regNum: String
+  def selectedReturn: Option[SelectedReturn]
+}
 
 case class OptionalDataRequest[A](request: Request[A], regNum: String, regime: Regime, userAnswers: Option[UserAnswers])
     extends WrappedRequest[A](request)
+    with ReturnRequest {
+  def selectedReturn: Option[SelectedReturn] = userAnswers.flatMap(_.get(SelectReturnPage))
+}
 
-case class DataRequest[A](request: Request[A], regNum: String, regime: Regime, userAnswers: UserAnswers) extends WrappedRequest[A](request)
+case class DataRequest[A](request: Request[A], regNum: String, regime: Regime, userAnswers: UserAnswers)
+    extends WrappedRequest[A](request)
+    with ReturnRequest {
+  def selectedReturn: Option[SelectedReturn] = userAnswers.get(SelectReturnPage)
+}

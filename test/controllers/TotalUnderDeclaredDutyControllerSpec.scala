@@ -96,7 +96,9 @@ class TotalUnderDeclaredDutyControllerSpec extends SpecBase with MockitoSugar {
         status(result) mustEqual OK
 
         contentAsString(result) mustEqual
-          view(form, NormalMode, selectedReturn)(request, messages(application)).toString
+          view(form, NormalMode, selectedReturn)(dataRequest(request, UserAnswers(userAnswersId).set(SelectReturnPage, selectedReturn).success.value),
+                                                 messages(application)
+                                                ).toString
       }
     }
 
@@ -115,7 +117,10 @@ class TotalUnderDeclaredDutyControllerSpec extends SpecBase with MockitoSugar {
         status(result) mustEqual OK
 
         contentAsString(result) mustEqual
-          view(form.fill(validAnswer), NormalMode, selectedReturn)(request, messages(application)).toString
+          view(form.fill(validAnswer), NormalMode, selectedReturn)(
+            dataRequest(request, UserAnswers(userAnswersId).set(SelectReturnPage, selectedReturn).success.value),
+            messages(application)
+          ).toString
       }
     }
 
@@ -199,10 +204,7 @@ class TotalUnderDeclaredDutyControllerSpec extends SpecBase with MockitoSugar {
             boundForm,
             NormalMode,
             selectedReturn
-          )(
-            request,
-            messages(application)
-          ).toString
+          )(dataRequest(request, UserAnswers(userAnswersId).set(SelectReturnPage, selectedReturn).success.value), messages(application)).toString
       }
     }
 
@@ -224,10 +226,7 @@ class TotalUnderDeclaredDutyControllerSpec extends SpecBase with MockitoSugar {
             boundForm,
             NormalMode,
             selectedReturn
-          )(
-            request,
-            messages(application)
-          ).toString
+          )(dataRequest(request, UserAnswers(userAnswersId).set(SelectReturnPage, selectedReturn).success.value), messages(application)).toString
       }
     }
 
@@ -250,10 +249,7 @@ class TotalUnderDeclaredDutyControllerSpec extends SpecBase with MockitoSugar {
             boundForm,
             NormalMode,
             selectedReturn
-          )(
-            request,
-            messages(application)
-          ).toString
+          )(dataRequest(request, UserAnswers(userAnswersId).set(SelectReturnPage, selectedReturn).success.value), messages(application)).toString
       }
     }
 
@@ -321,10 +317,7 @@ class TotalUnderDeclaredDutyControllerSpec extends SpecBase with MockitoSugar {
             boundForm,
             NormalMode,
             selectedReturn
-          )(
-            request,
-            messages(application)
-          ).toString
+          )(dataRequest(request, UserAnswers(userAnswersId).set(SelectReturnPage, selectedReturn).success.value), messages(application)).toString
       }
     }
 
@@ -389,10 +382,7 @@ class TotalUnderDeclaredDutyControllerSpec extends SpecBase with MockitoSugar {
             boundForm,
             NormalMode,
             selectedReturn
-          )(
-            request,
-            messages(application)
-          ).toString
+          )(dataRequest(request, UserAnswers(userAnswersId).set(SelectReturnPage, selectedReturn).success.value), messages(application)).toString
       }
     }
 

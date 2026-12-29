@@ -38,6 +38,7 @@ class TotalUnderDeclaredDutyController @Inject() (
   navigator: Navigator,
   authorise: AuthorisedAction,
   getData: DataRetrievalAction,
+  tabCheck: TabCheckAction,
   journeyComplete: JourneyCompleteAction,
   reachable: ReachablePageFilter,
   formProvider: TotalUnderDeclaredDutyFormProvider,
@@ -71,10 +72,10 @@ class TotalUnderDeclaredDutyController @Inject() (
     }
 
   def onSubmit(mode: Mode): Action[AnyContent] =
-    (authorise andThen getData andThen journeyComplete andThen reachable(TotalUnderDeclaredDutyPage,
-                                                                         mode,
-                                                                         routes.TotalUnderDeclaredDutyController.onPageLoad
-                                                                        )).async { implicit request =>
+    (authorise andThen getData andThen tabCheck andThen journeyComplete andThen reachable(TotalUnderDeclaredDutyPage,
+                                                                                          mode,
+                                                                                          routes.TotalUnderDeclaredDutyController.onPageLoad
+                                                                                         )).async { implicit request =>
       request.userAnswers
         .flatMap(_.get(SelectReturnPage))
         .fold(Future.successful(Redirect(controllers.routes.SelectReturnController.onPageLoad()))) { selectedReturn =>

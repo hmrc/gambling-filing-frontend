@@ -29,6 +29,7 @@ class Module extends AbstractModule {
     bind(classOf[DataRequiredAction]).to(classOf[DataRequiredActionImpl]).asEagerSingleton()
     bind(classOf[JourneyCompleteAction]).to(classOf[JourneyCompleteActionImpl]).asEagerSingleton()
     bind(classOf[ValidateAction]).to(classOf[ValidateActionImpl]).asEagerSingleton()
+    bind(classOf[TabCheckAction]).to(classOf[TabCheckActionImpl]).asEagerSingleton()
 
     // For session based storage instead of cred based, change to SessionIdentifierAction
     bind(classOf[AuthorisedAction]).to(classOf[DefaultAuthorisedAction]).asEagerSingleton()
