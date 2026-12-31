@@ -16,6 +16,7 @@
 
 package controllers
 
+import config.FrontendAppConfig
 import controllers.actions.AuthenticatedAction
 import play.api.Logging
 import play.api.i18n.I18nSupport
@@ -31,6 +32,7 @@ import scala.concurrent.Future
 class JourneyRecoveryController @Inject() (
   val controllerComponents: MessagesControllerComponents,
   authenticate: AuthenticatedAction,
+  appConfig: FrontendAppConfig,
   continueView: JourneyRecoveryContinueView,
   startAgainView: JourneyRecoveryStartAgainView
 ) extends FrontendBaseController
@@ -50,7 +52,7 @@ class JourneyRecoveryController @Inject() (
     }
 
     safeUrl
-      .map(url => Future.successful(Ok(continueView(url))))
-      .getOrElse(Future.successful(Ok(startAgainView())))
+      .map(url => Future.successful(Ok(continueView(url, appConfig.hmrcOnlineServiceDesk))))
+      .getOrElse(Future.successful(Ok(startAgainView(appConfig.hmrcOnlineServiceDesk))))
   }
 }

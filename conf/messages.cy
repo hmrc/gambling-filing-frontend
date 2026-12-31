@@ -51,13 +51,15 @@ checkYourAnswers.underDeclaredDutyReasonableCare.question = A wnaethoch fethu â
 checkYourAnswers.underDeclaredDutyLimits.question = A yw’r swm yr ydych am ei ddatgan o fewn y terfynau hyn?
 checkYourAnswers.totalUnderDeclaredDuty.question = Toll a danddatganwyd o gyfnodau blaenorol
 
-journeyRecovery.continue.title = Mae’n ddrwg gennym – mae problem gyda’r gwasanaeth hwn
-journeyRecovery.continue.heading = Mae’n ddrwg gennym – mae problem gyda’r gwasanaeth hwn
-journeyRecovery.continue.guidance = [Add content to explain how to proceed.]
+journeyRecovery.continue.title = Mae’n ddrwg gennym, mae problem gyda’r gwasanaeth
+journeyRecovery.continue.heading = Mae’n ddrwg gennym, mae problem gyda’r gwasanaeth
+journeyRecovery.continue.guidance = Rhowch gynnig arall arni yn nes ymlaen, neu cysylltwch â
+journeyRecovery.continue.guidance.link = Desg Gymorth Gwasanaethau Ar-lein CThEF (yn agor tab newydd)
 
-journeyRecovery.startAgain.title = Mae’n ddrwg gennym – mae problem gyda’r gwasanaeth hwn
-journeyRecovery.startAgain.heading = Mae’n ddrwg gennym – mae problem gyda’r gwasanaeth hwn
-journeyRecovery.startAgain.guidance = [Add content to explain why the user needs to start again.]
+journeyRecovery.startAgain.title = Mae’n ddrwg gennym, mae problem gyda’r gwasanaeth
+journeyRecovery.startAgain.heading = Mae’n ddrwg gennym, mae problem gyda’r gwasanaeth
+journeyRecovery.startAgain.guidance = Rhowch gynnig arall arni yn nes ymlaen, neu cysylltwch â
+journeyRecovery.startAgain.guidance.link = Desg Gymorth Gwasanaethau Ar-lein CThEF (yn agor tab newydd)
 
 signedOut.title = Er eich diogelwch, gwnaethom eich allgofnodi
 signedOut.heading = Er eich diogelwch, gwnaethom eich allgofnodi
